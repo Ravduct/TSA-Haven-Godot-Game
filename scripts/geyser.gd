@@ -7,7 +7,7 @@ func toggle():
 	emitting = on
 	$Timer.wait_time = randf_range(5, 10)
 
-func _physics_process(delta: float) -> void:
+func _physics_process(_delta: float) -> void:
 	if on:
 		for i in $hitbox.get_overlapping_bodies():
 			i.velocity.y -= 180
