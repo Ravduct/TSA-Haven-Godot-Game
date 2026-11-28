@@ -1,7 +1,8 @@
 [gd_scene format=4 uid="uid://curlaob3cq6jt"]
 
+[ext_resource type="Script" uid="uid://bthujpgbobrwd" path="res://scripts/player_movement.gd" id="2_hv3ux"]
 [ext_resource type="Texture2D" uid="uid://lhdym8a0bchm" path="res://image assets/bubble.png" id="2_ppgk2"]
-[ext_resource type="Script" uid="uid://cnkkprdp20kih" path="res://scripts/slime.gd" id="2_w8frs"]
+[ext_resource type="Script" uid="uid://cnkkprdp20kih" path="res://scripts/hurt_slime.gd" id="2_w8frs"]
 [ext_resource type="AudioStream" uid="uid://bjix07p152xu" path="res://audio/boing3.wav" id="3_50fbu"]
 [ext_resource type="Script" uid="uid://di4ii2kjsfge1" path="res://scripts/follow.gd" id="3_64w2a"]
 [ext_resource type="Texture2D" uid="uid://8vhv8h576xaj" path="res://image assets/norm.png" id="3_mx8sn"]
@@ -991,6 +992,7 @@ scroll_offset = Vector2(33, 0)
 
 [node name="player" type="CharacterBody2D" parent="." unique_id=1600145561]
 position = Vector2(-4473, 855)
+script = ExtResource("2_hv3ux")
 
 [node name="hitbox" type="CollisionShape2D" parent="player" unique_id=30282243]
 material = SubResource("CanvasItemMaterial_wtcfe")
@@ -1055,6 +1057,7 @@ horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="start" type="AnimatedSprite2D" parent="CanvasLayer" unique_id=845638361]
+visible = false
 sprite_frames = SubResource("SpriteFrames_l4wpc")
 offset = Vector2(576, 324)
 script = ExtResource("19_50fbu")
