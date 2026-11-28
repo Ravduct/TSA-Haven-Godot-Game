@@ -97,6 +97,22 @@ uniform ivec2 gridMin = ivec2(0);
 uniform ivec2 gridSize = ivec2(0);
 uniform float edgeLock = 1.0;
 
+uniform sampler2D typeData : filter_nearest;
+uniform sampler2D overlay1 : source_color, repeat_enable, filter_linear_mipmap;
+uniform sampler2D overlay2 : source_color, repeat_enable, filter_linear_mipmap;
+uniform sampler2D overlay3 : source_color, repeat_enable, filter_linear_mipmap;
+uniform sampler2D overlay4 : source_color, repeat_enable, filter_linear_mipmap;
+uniform sampler2D overlay5 : source_color, repeat_enable, filter_linear_mipmap;
+uniform sampler2D overlay6 : source_color, repeat_enable, filter_linear_mipmap;
+uniform sampler2D overlay7 : source_color, repeat_enable, filter_linear_mipmap;
+uniform sampler2D overlay8 : source_color, repeat_enable, filter_linear_mipmap;
+uniform float overlayScale[8];
+uniform float overlayStrength = 0.6;
+uniform int overlayBlend = 0;
+uniform float overlayWorldSize = 256.0;
+
+varying vec2 worldPos;
+
 float cornerWeight(vec2 world) {
 	vec2 q = (world - gridOrigin) / cellSize;
 	ivec2 g = ivec2(round(q));
@@ -133,6 +149,7 @@ float cornerWeight(vec2 world) {
 
 void vertex() {
 	vec2 world = (MODEL_MATRIX * vec4(VERTEX, 0.0, 1.0)).xy;
+	worldPos = world;
 	float w = cornerWeight(world);
 	vec2 toVert = world - playerPos;
 	float dist = length(toVert);
@@ -147,6 +164,56 @@ void vertex() {
 	float wave = sin(TIME * frequency - dist * 0.15);
 	VERTEX += dir * wave * waveFall * strength * push * w;
 	VERTEX.y += waveFall * strength * push * 0.5 * w;
+}
+
+vec4 sampleOverlay(int id, vec2 uv, vec2 dx, vec2 dy) {
+	if (id == 1) {
+		return textureGrad(overlay1, uv, dx, dy);
+	} else if (id == 2) {
+		return textureGrad(overlay2, uv, dx, dy);
+	} else if (id == 3) {
+		return textureGrad(overlay3, uv, dx, dy);
+	} else if (id == 4) {
+		return textureGrad(overlay4, uv, dx, dy);
+	} else if (id == 5) {
+		return textureGrad(overlay5, uv, dx, dy);
+	} else if (id == 6) {
+		return textureGrad(overlay6, uv, dx, dy);
+	} else if (id == 7) {
+		return textureGrad(overlay7, uv, dx, dy);
+	} else if (id == 8) {
+		return textureGrad(overlay8, uv, dx, dy);
+	}
+	return vec4(0.0);
+}
+
+vec3 blendOverlay(vec3 base, vec3 tex) {
+	vec3 low = 2.0 * base * tex;
+	vec3 high = vec3(1.0) - 2.0 * (vec3(1.0) - base) * (vec3(1.0) - tex);
+	return mix(low, high, step(vec3(0.5), base));
+}
+
+void fragment() {
+	vec2 g = (worldPos - gridOrigin) / cellSize;
+	ivec2 c = ivec2(floor(g)) - gridMin;
+	if (c.x < 0 || c.y < 0 || c.x >= gridSize.x || c.y >= gridSize.y) {
+		return;
+	}
+	int id = int(floor(texelFetch(typeData, c, 0).r * 255.0 + 0.5));
+	if (id <= 0) {
+		return;
+	}
+	float sc = max(overlayScale[id - 1], 0.01);
+	vec2 uv = worldPos / (overlayWorldSize * sc);
+	vec4 ov = sampleOverlay(id, uv, dFdx(uv), dFdy(uv));
+	vec3 base = COLOR.rgb;
+	vec3 result = ov.rgb;
+	if (overlayBlend == 1) {
+		result = base * ov.rgb;
+	} else if (overlayBlend == 2) {
+		result = blendOverlay(base, ov.rgb);
+	}
+	COLOR.rgb = mix(base, result, ov.a * overlayStrength);
 }
 """
 
