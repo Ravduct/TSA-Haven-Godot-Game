@@ -1,52 +1,14 @@
 [gd_scene format=4 uid="uid://b76hcliic3e2d"]
 
-[ext_resource type="Texture2D" uid="uid://lhdym8a0bchm" path="res://image assets/bubble.png" id="2_ppgk2"]
-[ext_resource type="Script" uid="uid://cnkkprdp20kih" path="res://scripts/slime.gd" id="2_w8frs"]
+[ext_resource type="Script" uid="uid://bxgwhtdx5bi2q" path="res://scenes/player_movement.gd" id="2_jcvqx"]
 [ext_resource type="AudioStream" uid="uid://bjix07p152xu" path="res://audio/boing3.wav" id="3_50fbu"]
-[ext_resource type="Script" uid="uid://di4ii2kjsfge1" path="res://scripts/follow.gd" id="3_64w2a"]
-[ext_resource type="Texture2D" uid="uid://8vhv8h576xaj" path="res://image assets/norm.png" id="3_mx8sn"]
 [ext_resource type="Texture2D" uid="uid://ceah7yejsmjvs" path="res://image assets/sdtro.png" id="3_ok3ci"]
-[ext_resource type="Script" uid="uid://j56dwcee0gan" path="res://scripts/player.gd" id="3_ppgk2"]
 [ext_resource type="Script" uid="uid://bp4trc62xtijb" path="res://scenes/camera.gd" id="4_fiq2m"]
-[ext_resource type="Script" uid="uid://dohb47d6se5v6" path="res://scripts/moving platform.gd" id="4_fpun6"]
-[ext_resource type="Script" uid="uid://bn2fe2d7qykeg" path="res://scripts/enemy area.gd" id="4_mx8sn"]
-[ext_resource type="Script" uid="uid://iqcb5ogjwpn6" path="res://scenes/sprite.gd" id="4_xr85q"]
+[ext_resource type="Script" uid="uid://p3hr1xg5e04w" path="res://scripts/sprite.gd" id="4_mk1j5"]
 [ext_resource type="Script" uid="uid://05cjtwa7fklp" path="res://scripts/checkpoint_saved.gd" id="6_7agi7"]
-[ext_resource type="Script" uid="uid://imihq74qeyi7" path="res://scripts/green area.gd" id="7_8c41q"]
-[ext_resource type="Texture2D" uid="uid://wibq1wb3nhyr" path="res://image assets/1.png" id="7_535f6"]
 [ext_resource type="Texture2D" uid="uid://5oxnie65qaod" path="res://image assets/ground_tiles.png" id="7_mtaoi"]
-[ext_resource type="Texture2D" uid="uid://cmudujqu4q2h4" path="res://image assets/2.png" id="8_50fbu"]
-[ext_resource type="Script" uid="uid://cyeiisfgpgo4w" path="res://scripts/green_slime.gd" id="8_olg7q"]
-[ext_resource type="Texture2D" uid="uid://glkyw1imh13t" path="res://image assets/3.png" id="9_0fmhk"]
-[ext_resource type="Texture2D" uid="uid://bso4ioh743e86" path="res://image assets/jellyfish1.png" id="9_3ies3"]
-[ext_resource type="Texture2D" uid="uid://dgbd2ixc1k3r8" path="res://image assets/2026_11_14_0u5_Kleki.png" id="9_olg7q"]
-[ext_resource type="Texture2D" uid="uid://ihcbdar2jcrn" path="res://image assets/4.png" id="10_iafhg"]
-[ext_resource type="Script" uid="uid://c55kdhwdlo15d" path="res://scripts/checkpoint.gd" id="10_olg7q"]
-[ext_resource type="Texture2D" uid="uid://cjif16n3qbigx" path="res://image assets/jellyfish2.png" id="10_xy2fk"]
-[ext_resource type="Texture2D" uid="uid://bksal2eamv33o" path="res://image assets/5.png" id="11_cr74b"]
-[ext_resource type="Script" uid="uid://c4kclupo2mi21" path="res://scripts/jelfish.gd" id="11_xy2fk"]
-[ext_resource type="Texture2D" uid="uid://bgphvc5es5tsf" path="res://image assets/6.png" id="12_uhfbm"]
-[ext_resource type="Texture2D" uid="uid://ccnbdlv1c1mve" path="res://image assets/jellofull.png" id="13_82cfe"]
-[ext_resource type="Texture2D" uid="uid://cuom5snrubhsf" path="res://image assets/7.png" id="13_lqb7q"]
-[ext_resource type="Texture2D" uid="uid://2oh1um0mb6ua" path="res://image assets/chillslime.png" id="13_wc255"]
-[ext_resource type="Texture2D" uid="uid://cfcrw4qwc48k7" path="res://image assets/jell1.png" id="14_gunhw"]
-[ext_resource type="Texture2D" uid="uid://dng11ay2mj35b" path="res://image assets/8.png" id="14_ok3ci"]
-[ext_resource type="Texture2D" uid="uid://doo26fljh7j1w" path="res://image assets/jell2.png" id="15_8gofh"]
-[ext_resource type="Texture2D" uid="uid://nsh4m6ipfcdg" path="res://image assets/9.png" id="15_hv3ux"]
-[ext_resource type="Texture2D" uid="uid://bp5rrgnfaa15j" path="res://image assets/jell3.png" id="16_h6wmr"]
-[ext_resource type="Texture2D" uid="uid://bo0r2au13qpse" path="res://image assets/10.png" id="16_j4eoh"]
-[ext_resource type="Texture2D" uid="uid://bjegwr61ijtt" path="res://image assets/11.png" id="17_bhb1k"]
-[ext_resource type="Texture2D" uid="uid://ogjitjnffyo3" path="res://image assets/jello_empty.png" id="17_pqd0y"]
-[ext_resource type="Texture2D" uid="uid://buwda74adeplc" path="res://image assets/12.png" id="18_tcyu4"]
-[ext_resource type="Script" uid="uid://bvc4m7ghsrump" path="res://scripts/drowning.gd" id="19_8gofh"]
-[ext_resource type="Script" uid="uid://c1c0k1xfn6qgx" path="res://scripts/start.gd" id="19_50fbu"]
 [ext_resource type="PackedScene" uid="uid://bowkv52chqd7c" path="res://scenes/parallax_2d.tscn" id="19_gunhw"]
-[ext_resource type="Texture2D" uid="uid://gxi2ysip4x71" path="res://image assets/geyser.png" id="23_5k0ak"]
-[ext_resource type="Script" uid="uid://dr5mwu6bwat54" path="res://scripts/geyser.gd" id="24_wu01b"]
 [ext_resource type="AudioStream" uid="uid://dgckjeifib5nh" path="res://music/space_adventure.mp3" id="26_xy2fk"]
-[ext_resource type="AudioStream" uid="uid://bxf5nv7texcia" path="res://audio/bite1.wav" id="27_cr74b"]
-[ext_resource type="AudioStream" uid="uid://lkcc35gpm3mo" path="res://audio/bite2.wav" id="28_uhfbm"]
-[ext_resource type="AudioStream" uid="uid://d22w8v0npbgjv" path="res://audio/bite3.wav" id="29_lqb7q"]
 [ext_resource type="Script" uid="uid://dgx2pevttqkki" path="res://scripts/win.gd" id="45_ok3ci"]
 [ext_resource type="Texture2D" uid="uid://d0tcfa3okx38w" path="res://image assets/2026_11_14_0tt_Kleki.png" id="45_uhfbm"]
 [ext_resource type="Shader" uid="uid://cceld6ehi353u" path="res://scenes/riyad.gdshader" id="47_eape5"]
@@ -66,188 +28,6 @@ size = Vector2(71, 138)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_1vrpp"]
 
-[sub_resource type="SpriteFrames" id="SpriteFrames_l4wpc"]
-animations = [{
-"frames": [{
-"duration": 1.0,
-"texture": ExtResource("7_535f6")
-}, {
-"duration": 1.0,
-"texture": ExtResource("8_50fbu")
-}, {
-"duration": 1.0,
-"texture": ExtResource("9_0fmhk")
-}, {
-"duration": 1.0,
-"texture": ExtResource("10_iafhg")
-}, {
-"duration": 1.0,
-"texture": ExtResource("11_cr74b")
-}, {
-"duration": 1.0,
-"texture": ExtResource("12_uhfbm")
-}, {
-"duration": 1.0,
-"texture": ExtResource("13_lqb7q")
-}, {
-"duration": 1.0,
-"texture": ExtResource("14_ok3ci")
-}, {
-"duration": 1.0,
-"texture": ExtResource("15_hv3ux")
-}, {
-"duration": 1.0,
-"texture": ExtResource("16_j4eoh")
-}, {
-"duration": 1.0,
-"texture": ExtResource("17_bhb1k")
-}, {
-"duration": 1.0,
-"texture": ExtResource("18_tcyu4")
-}],
-"loop": 0,
-"name": &"default",
-"speed": 2.0
-}]
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_7olc6"]
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_lba0c"]
-size = Vector2(326, 148)
-
-[sub_resource type="SpriteFrames" id="SpriteFrames_bkp3o"]
-animations = [{
-"frames": [{
-"duration": 1.0,
-"texture": ExtResource("13_82cfe")
-}, {
-"duration": 1.0,
-"texture": ExtResource("14_gunhw")
-}, {
-"duration": 1.0,
-"texture": ExtResource("15_8gofh")
-}, {
-"duration": 1.0,
-"texture": ExtResource("16_h6wmr")
-}, {
-"duration": 1.0,
-"texture": ExtResource("17_pqd0y")
-}],
-"loop": 0,
-"name": &"default",
-"speed": 3.0
-}]
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_8gofh"]
-size = Vector2(1476, 1283.5)
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_556r4"]
-size = Vector2(577.30566, 169.28104)
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_7agi7"]
-size = Vector2(959, 538.0625)
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_nmbfl"]
-size = Vector2(959, 538.0625)
-
-[sub_resource type="Curve2D" id="Curve2D_7agi7"]
-_data = {
-"points": PackedVector2Array(0, 0, 0, 0, 121.81738, -1181.3015, 0, 0, 0, 0, -191.03848, -1182.3175)
-}
-point_count = 2
-
-[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_y32ns"]
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_2q6dc"]
-size = Vector2(300, 400)
-
-[sub_resource type="SpriteFrames" id="SpriteFrames_4kxuq"]
-animations = [{
-"frames": [{
-"duration": 1.0,
-"texture": ExtResource("9_3ies3")
-}, {
-"duration": 1.0,
-"texture": ExtResource("10_xy2fk")
-}],
-"loop": 1,
-"name": &"default",
-"speed": 5.0
-}]
-
-[sub_resource type="Curve2D" id="Curve2D_rd3vj"]
-_data = {
-"points": PackedVector2Array(0, 0, 0, 0, 121.81738, -1181.3015, 0, 0, 0, 0, -112.35547, -1218.5079, 0, 0, 0, 0, 240.875, -1092.9365, 0, 0, 0, 0, -26.019287, -1181.3015, 0, 0, 0, 0, -191.03848, -1182.3175)
-}
-point_count = 5
-
-[sub_resource type="ConcavePolygonShape2D" id="ConcavePolygonShape2D_cmcjb"]
-
-[sub_resource type="CanvasTexture" id="CanvasTexture_w7c3h"]
-
-[sub_resource type="Shader" id="Shader_8c41q"]
-code = "shader_type canvas_item;
-
-uniform vec4 base_teal : source_color = vec4(0.05, 0.65, 0.6, 0.85);
-uniform vec4 deep_teal : source_color = vec4(0.02, 0.35, 0.45, 0.92);
-uniform vec4 soft_glow : source_color = vec4(0.45, 0.95, 0.85, 1.0);
-
-uniform float wobble_speed : hint_range(0.5, 5.0) = 1.6;
-uniform float wave_height : hint_range(0.0, 0.08) = 0.02;
-
-void fragment() {
-    vec2 uv = UV;
-    
-    // 1. Gentle, rounded jello wave at the top (not choppy)
-    float top_wave = sin(uv.x * 5.0 + TIME * wobble_speed) * wave_height;
-    top_wave += sin(uv.x * 3.0 - TIME * (wobble_speed * 0.7)) * (wave_height * 0.5);
-    float surface_y = (wave_height * 2.0) + top_wave;
-    
-    if (uv.y < surface_y) {
-        discard;
-    }
-    
-   
-    float wobble_x = sin(uv.y * 4.0 + TIME * wobble_speed) * 0.03;
-    float wobble_y = cos(uv.x * 4.0 - TIME * wobble_speed) * 0.03;
-    vec2 jelly_uv = uv + vec2(wobble_x, wobble_y);
-    
-
-    float blob1 = length(jelly_uv - vec2(0.35 + sin(TIME * 0.8) * 0.1, 0.45 + cos(TIME * 0.6) * 0.1));
-    float blob2 = length(jelly_uv - vec2(0.7 + cos(TIME * 0.7) * 0.1, 0.6 + sin(TIME * 0.9) * 0.1));
-    
-   
-    float glow = smoothstep(0.45, 0.05, blob1) * 0.35 + smoothstep(0.4, 0.05, blob2) * 0.25;
-    
-  
-    float depth = clamp((uv.y - surface_y) / (1.0 - surface_y), 0.0, 1.0);
-    vec4 color = mix(base_teal, deep_teal, depth);
-    color.rgb = mix(color.rgb, soft_glow.rgb, glow);
-    
-    COLOR = color;
-}"
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_klq6b"]
-shader = SubResource("Shader_8c41q")
-shader_parameter/base_teal = Color(1, 0.2233387, 0.1960009, 0.8509804)
-shader_parameter/deep_teal = Color(0.57837015, 0.11448554, 0, 0.92156863)
-shader_parameter/soft_glow = Color(0.9906562, 0.79733944, 0.7332551, 1)
-shader_parameter/wobble_speed = 0.910000019475
-shader_parameter/wave_height = 0.0250000011875
-
-[sub_resource type="Gradient" id="Gradient_b121j"]
-offsets = PackedFloat32Array(0, 0.75123155, 0.93842363, 0.99753696)
-colors = PackedColorArray(1, 1, 1, 1, 0.6666667, 0.8509804, 0.8535948, 0.6666667, 0.20246914, 0.6434568, 0.64971197, 0.20246914, 0, 0.5529412, 0.56078434, 0)
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_h6wmr"]
-size = Vector2(4602, 552)
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_bkp3o"]
-size = Vector2(729, 150.1634)
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_6moqy"]
-size = Vector2(20, 42.900818)
-
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_mm1bc"]
 shader = ExtResource("48_oudmw")
 shader_parameter/aspect_ratio = 2.0
@@ -264,7 +44,7 @@ size = Vector2(901, 1253)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_mmx0x"]
 size = Vector2(400, 400)
 
-[sub_resource type="Image" id="Image_jcvqx"]
+[sub_resource type="Image" id="Image_oudmw"]
 data = {
 "data": PackedByteArray("////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////Af///wH///8C////A////wP///8D////BP///wP///8D////Av///wH///8B////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8B////A////wX///8G////CP///wr///8L////C////wv///8J////B////wX///8E////Av///wH///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////Af///wL///8E////B////wr///8O////Ev///xX///8X////F////xb///8U////EP///wz///8I////Bf///wP///8B////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8B////Av///wX///8I////Df///xT///8a////IP///yX///8o////KP///yb///8i////Hf///xb///8P////Cv///wb///8D////Af///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8C////BP///wn///8P////F////yD///8q////M////zr///8+////Pv///zv///81////Lf///yP///8Z////Ef///wr///8F////Av///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wH///8D////CP///w7///8X////Iv///zD///89////Sf///1P///9Y////Wf///1X///9M////QP///zP///8l////Gf///xD///8I////BP///wH///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wL///8F////DP///xX///8h////MP///0L///9U////ZP///3D///93////eP///3L///9n////V////0X///8z////I////xb///8M////Bv///wL///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wP///8I////EP///xz///8r////P////1T///9q////ff///4z///+U////lf///47///+A////bv///1j///9B////Lf///x3///8R////CP///wL///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wP///8K////FP///yL///81////S////2X///99////k////6T///+t////rf///6X///+W////gf///2j///9N////Nv///yP///8U////Cv///wP///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wT///8L////F////yf///88////Vf///3H///+M////o////7X///+/////v////7f///+l////jv///3P///9W////PP///yf///8X////C////wT///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////Af///wX///8M////Gf///yn///8/////Wv///3f///+T////rP///7/////J////yf///8D///+u////lv///3n///9b////QP///yr///8Y////DP///wT///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////Af///wX///8M////GP///yn///8/////Wf///3f///+U////rf///8D////L////zP///8P///+x////mf///3z///9d////Qf///yr///8Z////DP///wT///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wT///8L////F////yb///87////VP///3L///+O////p////7v////H////yf///8H///+w////mP///3v///9c////Qf///yr///8Y////DP///wT///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wP///8J////E////yH///80////S////2f///+C////m////7D///+9////wf///7r///+q////k////3j///9a////P////yn///8X////C////wT///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wL///8H////D////xv///8r////QP///1n///90////jP///6L///+x////t////7L///+k////j////3X///9Y////Pv///yj///8X////C////wT///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wL///8F////C////xT///8i////Nf///0z///9k////ff///5T///+l////rf///6v///+f////jP///3P///9Y////Pv///yj///8X////DP///wX///8B////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wH///8D////B////w7///8a////Kv///0D///9Y////cP///4n///+c////p////6f///+e////jf///3b///9c////Qf///yv///8a////Dv///wb///8B////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8C////BP///wr///8U////I////zf///9P////af///4P///+Z////p////6r///+j////lP///37///9j////SP///zD///8e////EP///wf///8C////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////Av///wf///8Q////H////zP///9K////Zf///4H///+a////qf///6////+q////nP///4f///9s////T////zb///8i////E////wn///8D////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////Af///wb///8P////Hf///zH///9J////ZP///4L///+c////rf///7P///+w////o////47///9y////VP///zr///8l////Fv///wr///8D////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////Af///wX///8P////Hf///zH///9K////Zv///4X///+f////sP///7f///+0////p////5L///92////WP///z3///8o////F////wz///8E////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////Af///wb///8Q////H////zP///9M////af///4j///+i////s////7r///+2////qf///5T///93////Wf///z7///8o////GP///wz///8E////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////Af///wb///8R////If///zb///9P////bf///4z///+l////tP///7r///+1////pv///5H///90////Vv///zz///8n////F////wv///8E////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////Af///wf///8S////Iv///zj///9S////b////43///+l////sv///7b///+v////n////4j///9s////T////zb///8j////FP///wr///8D////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////Af///wf///8T////I////zn///9T////b////4z///+h////rP///63///+k////kv///3v///9g////Rf///y7///8d////EP///wj///8D////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////Af///wf///8S////I////zn///9S////bf///4j///+b////pP///6L///+W////g////2z///9S////Of///yX///8W////DP///wb///8C////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////Af///wf///8S////Iv///zj///9Q////av///4T///+V////nP///5j///+K////dv///1////9G////L////x3///8Q////CP///wT///8B////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////Af///wb///8R////If///zb///9O////Zv///37///+O////lP///4////9/////av///1P///87////Jv///xb///8L////Bf///wL///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wX///8P////H////zP///9K////Yv///3j///+H////jP///4b///92////Yf///0r///8z////H////xH///8H////A////wH///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wT///8O////HP///zD///9G////XP///3L///+A////hf///3////9u////Wf///0P///8t////Gv///w3///8E////Af///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wT///8M////Gv///y3///9C////V////2z///97////f////3n///9p////VP///z////8q////GP///wv///8D////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wP///8L////GP///yr///8/////VP///2j///93////fP///3b///9m////Uv///z3///8p////F////wr///8C////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wP///8K////Fv///yj///88////UP///2T///9y////eP///3P///9k////UP///zz///8o////F////wr///8C////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wL///8J////Ff///yX///84////TP///17///9t////cv///27///9g////Tf///zr///8n////Fv///wr///8C////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wL///8I////E////yP///81////R////1j///9m////a////2f///9a////SP///zf///8l////Ff///wn///8C////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wL///8I////Ev///yD///8x////Qf///1H///9e////Y////1////9T////Q////zL///8i////FP///wn///8C////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wL///8I////Ef///x7///8t////PP///0n///9U////Wf///1X///9L////PP///y3///8e////Ef///wj///8C////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wL///8H////D////xv///8o////Nf///0D///9J////TP///0n///9A////M////yb///8a////D////wf///8B////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wL///8G////Df///xb///8g////Kv///zP///86////PP///zr///8y////KP///x7///8U////C////wX///8B////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wL///8F////Cv///xD///8Y////IP///yb///8r////Lf///yv///8l////Hf///xb///8O////CP///wT///8B////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wH///8E////B////wz///8R////F////xv///8e////H////x7///8a////FP///w////8K////Bf///wL///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wH///8C////Bf///wj///8M////D////xL///8U////FP///xP///8Q////Df///wn///8G////A////wH///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8B////A////wX///8H////Cf///wv///8L////C////wv///8J////B////wX///8D////Av///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////Af///wL///8D////BP///wT///8F////Bf///wT///8E////A////wL///8B////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8B////Af///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wH///8E////Bv///wf///8H////BP///wL///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////A////wj///8S////G////yD///8d////FP///wr///8D////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8C////Cf///xj///8u////Qv///0v///9E////Mf///xr///8K////Av///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8F////E////y////9V////d////4b///96////Wf///zH///8U////Bf///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8H////Hf///0T///94////pP///7b///+m////e////0X///8d////B////wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wH///8J////If///0z///+F////tv///8r///+5////if///07///8h////CP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8H////HP///0T///96////q////8T///+1////iP///07///8h////CP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8E////Ev///zH///9f////kP///6////+o////gf///0v///8g////CP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8C////Cf///x////9I////ef///6H///+l////hf///1L///8l////C////wH///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////BP///xf///8+////c////6P///+v////lf///2D///8u////D////wL///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////A////xf///8/////d////6n///+3////nv///2j///8z////Ev///wL///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////BP///xr///9E////ff///6z///+1////mP///2H///8v////EP///wL///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////BP///xv///9G////fP///6P///+i////f////0z///8i////C////wH///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////BP///xr///9D////df///5X///+M////Zf///zb///8U////Bf///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////Av///xb///89////av///4b///96////Uv///yb///8K////Af///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////Av///xL///82////YP///3v///9w////Sf///yH///8H////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////Af///xD///8w////WP///3L///9p////Rf///x////8G////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////Af///w3///8q////TP///2X///9d////Pf///xz///8G////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////Af///wz///8k////P////1H///9K////Mf///xb///8F////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////Af///wn///8Y////Kf///zT///8v////Hv///w3///8D////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////Af///wX///8M////Ff///xn///8X////Dv///wb///8B////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wH///8E////B////wj///8H////BP///wL///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wH///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8B////A////wP///8B////AP///wD///8A////AP///wD///8A////AP///wD///8E////GP///zL///8q////DP///wH///8A////AP///wD///8A////AP///wD///8A////D////1D///+W////ff///yr///8D////AP///wD///8A////AP///wD///8A////AP///xP///9k////vP///6D///84////BP///wD///8A////AP///wD///8A////AP///wD///8I////Pv///5b///+V////Of///wX///8A////AP///wD///8A////AP///wD///8A////Av///yv///+O////pv///0r///8J////AP///wD///8A////AP///wD///8A////AP///wL///8w////kv///5z///9A////CP///wD///8A////AP///wD///8A////AP///wD///8C////LP///3////9v////H////wL///8A////AP///wD///8A////AP///wD///8A////Af///yL///9p////Wv///xP///8A////AP///wD///8A////AP///wD///8A////AP///wH///8a////UP///0X///8P////AP///wD///8A////AP///wD///8A////AP///wD///8B////Df///yP///8d////Bv///wD///8A////AP///wD///8A////AP///wD///8A////AP///wH///8E////A////wH///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wL///8A////AP///wD///8A////H////1z///8P////AP///wD///8A////L////6L///8f////AP///wD///8A////GP///5n///8n////AP///wD///8A////FP///2z///8N////AP///wD///8A////Cv///zX///8F////AP///wD///8A////AP///wL///8A////AP///wD///8B////AP///wD///9T////DP///wD///9M////Df///wD///8Q////Af///xX///8X////Fg=="),
 "format": "RGBA8",
@@ -273,8 +53,8 @@ data = {
 "width": 54
 }
 
-[sub_resource type="ImageTexture" id="ImageTexture_oudmw"]
-image = SubResource("Image_jcvqx")
+[sub_resource type="ImageTexture" id="ImageTexture_cnhtn"]
+image = SubResource("Image_oudmw")
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_hwi7d"]
 shader = ExtResource("47_eape5")
@@ -282,7 +62,7 @@ shader_parameter/lightColor = Color(1, 0.95, 0.7, 1)
 shader_parameter/intensity = 0.14000000665
 shader_parameter/beamOrigin = Vector2(0, 0)
 shader_parameter/beamLength = 0.0
-shader_parameter/shadowTex = SubResource("ImageTexture_oudmw")
+shader_parameter/shadowTex = SubResource("ImageTexture_cnhtn")
 shader_parameter/beamOriginWorld = Vector2(-4444, 33)
 shader_parameter/invX = Vector2(4.374999, 0)
 shader_parameter/invY = Vector2(0, 5.208333)
@@ -299,7 +79,7 @@ shader_parameter/shadowStrength = 0.626
 shader_parameter/shadowSoftness = 8.0
 shader_parameter/shadowSpread = 0.15
 
-[sub_resource type="Image" id="Image_cnhtn"]
+[sub_resource type="Image" id="Image_ihvbh"]
 data = {
 "data": PackedByteArray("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AgUKERwrPVJqg5uyx9jl7/b6/f7+/v7//////////////////v7+/v7+/v7+/v7+/v7+/f39/Pz7+/r6+fn49/b29fTz8vHw7+7t6+rp6Obl4+Lg393b2tjW1dPRz83LycfFwsC+vLm3tLKtp56Sg3FdSDUkFgwGAAAAAAAAAAABAgUKEh0sPlRrhJ20yNnm8Pb6/f7+/v7////////////////////////////////+/v7+/v7+/v7+/v7+/v39/fz8/Pv7+vr5+Pf39vX08/Lx8O/u7ezr6ejn5eTi4d/e3NrZ19XT0tDNysa+tKWTfmZOOCUXDAUAAAAAAAAAAAABAgULEx4tQFVthp61ydrn8Pf7/f7+/v///////////////////////////////////////////////v7+/v7+/v7+/v7+/v79/f39/Pz7+/r6+fj49/b19fTz8vHw7+3s6+rp5+bk4+He2M/CsZyDaU84JRYLBQAAAAAAAAAAAAABAgYLEx8uQVdviKC3ytvo8ff7/f7+/v/////////////////////////////////////////////////////////////+/v7+/v7+/v7+/v7+/v39/fz8/Pv7+vn5+Pf39vX08/Lx7+vk2cq2noNnTTUiEwoEAAAAAAAAAAAAAAABAwYMFCAvQlhwiaK4zNzo8ff7/f7+/v///////////////////////////////////////////////////////////////////////////v7+/v7+/v7+/v7+/v79/f38/Pz7+/n38urdy7WbfmFGMB0QCAMAAAAAAAAAAAAAAAABAwYMFSExRFpyi6O6zd3p8vj7/f7+/v////////////////////////////////////////////////////////////////////////////////////////7+/v7+/v7+/v7+/Pnz6drFrZF0Vz0oGA0GAgAAAAAAAAAAAAAAAAABAwcNFSIyRVx0jaW7zt7q8vj7/f7+/v/////////////////////////////////////////////////////////////////////////////////////////////////+/v779+/i0LqfgmVKMiASCQMBAAAAAAAAAAAAAAAAAAABAwcNFiMzR112j6e8z9/q8/j7/f7+/v///////////////////////////////////////////////////////////////////////////////////////////////v7+/fnz6NnErI9yVjwnFwwFAgAAAAAAAAAAAAAAAAAAAAABAwcOFyQ0SF93kKi+0eDr8/j8/f7+/v/////////////////////////////////////////////////////////////////////////////////////////////+/v379u3gzrecf2JHMB4RCAMBAAAAAAAAAAAAAAAAAAAAAAABBAgOGCU2SmF5kqq/0uHs9Pn8/f7+/v///////////////////////////////////////////////////////////////////////////////////////////v7+/Pny59fCqIxvUzolFgsFAQAAAAAAAAAAAAAAAAAAAAAAAAABBAgPGCY3S2J7lKvB0+Hs9Pn8/f7+/v/////////////////////////////////////////////////////////////////////////////////////////+/v379ezezLSZfF9ELhwPBwMAAAAAAAAAAAAAAAAAAAAAAAAAAAACBAgPGSc4TWR9la3C1OLt9fn8/v7+/v///////////v7+/v7+/v7+/v7+/v7+/v7+//7+/v7+/v7+/v7+/v7+/v7+/v///////////////////////////v7+/Pjx5dW/pYlrUDcjFAoEAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAACBAkQGig5TmZ+l67D1ePu9fr8/v7+/v7+/v7+/v7+/v79/f38/Pz8/P39/f7+/v7+/v7+/v79/fz8/Pz8/f3+/v7+/v7+/v7+///////////////////+/v369evdybGWeFxBKxoOBwIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACBQkQGyk7UGeAmbDF1uTu9fr8/f7+/f39/Pz7+/r5+fj39vb19fb29/n6/P39/v7+/v38+/r49/b29vb3+Pn6+/z8/f3+/v7+/v7+/v7+/////////v7+/Pfw5NK8ooVoTTUhEwkEAQAAAAAAAAAAAAAAAAAAAAAAAAAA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"),
 "format": "Lum8",
@@ -308,8 +88,8 @@ data = {
 "width": 128
 }
 
-[sub_resource type="ImageTexture" id="ImageTexture_ihvbh"]
-image = SubResource("Image_cnhtn")
+[sub_resource type="ImageTexture" id="ImageTexture_6dymn"]
+image = SubResource("Image_ihvbh")
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_glp5s"]
 texture = ExtResource("47_hwi7d")
@@ -1089,7 +869,7 @@ shader = ExtResource("52_5mj6r")
 shader_parameter/darkColor = Color(0, 0.023529412, 0, 1)
 shader_parameter/darkness = 0.12156863
 
-[sub_resource type="Image" id="Image_6dymn"]
+[sub_resource type="Image" id="Image_evf60"]
 data = {
 "data": PackedByteArray("AAAAAAABAQMEBgcJCgsLDAwLCwsLCwoKCgkJCQgIBwcHBgYGBgUFBQQEBAQEAwMDAwMCAgICAgIBAQEBAQEBAQEBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEDBAYJCw4PERITExMUFBQUFBQTExMSEhIRERAQDw8PDg4NDQ0MDAsLCgoKCQkICAgHBwcGBgYFBQUFBAQEBAMDAwMDAwICAgICAgEBAQEBAQEBAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAgQGCQwPEhUXGRobHBwdHR0eHh4eHh4dHR0cHBwcHBwcGxsbGhkZGBcXFhYVFBQTExIRERAQDw8ODg0NDAwMCwsKCgkJCQgICAcHBwYGBgUFBQUEBAQEAwMDAwMCAgICAgICAQEBAQEBAQEBAAAAAAAAAAAAAAAAAAAAAAAAAAEDBQgLDxMXGx0gIiMkJSYmJygpKSkpKSkpKSkpKSorKywtLS0sLCsqKSgoJyYlJCMjIiEgIB8eHR0cGxsaGRkYFxcWFRUUFBMSEhEREBAPDw4ODQ0MDAsLCwoKCQkJCAgHBwYGBQQEAwMCAgIBAQEBAAAAAAAAAAAAAAAAAAAAAQMGCQ0SFxwgJCcpKywtLzAxMjM0NDU1NTU1NTY3OTs9QEFDQ0NDQkFAPz49PDs6OTg3NjU0MzIxMC8uLS0sKyopKCcnJiUkIyIiISAfHx4dHBwbGhoZGBgXFhYVFRQTEhEPDgwKCQcGBQQEAwMCAgEBAAAAAAAAAAAAAAAAAAACBAcKDxQaHyQoKy4wMjQ2ODk7PD4+Pz9AQEBBQkVITFBUWFtcXV1dXFtaWVhXVlVUUlFQT05MS0pJSEdGRENCQUA/Pj08Ozo5ODc2NTQzMjEwLy4tLCsrKikoJyYlJCMhHhwYFREOCwkHBgUEBAMCAgEBAAAAAAAAAAAAAAAAAAIEBgoOExkeIycrLjEzNjg7PT9BQ0VGR0dHSEpMUFVbYWhtcXR2d3d3d3d2dnV1dHNxcG9tbGtpaGdlZGNhYF9dXFtaWFdWVVNSUVBOTUxLSklIRkVEQ0JBQD8+PDs5NjMvKiUfGRQQDAoIBwYFBAMCAQEAAAAAAAAAAAAAAAAAAQMFCQwRFRoeIiUoKy4xMzY5PD5BQ0RGR0hJS09VW2RsdX2Dh4qMjo+QkZKTlJSUk5KRkI6Ni4qJh4aEg4KAf318e3l4d3V0cnFwbm1samloZmVkYmFgXl1cWllXVVJOSUI6MiohGhQPDAoIBwYFBAMCAQAAAAAAAAAAAAAAAAABAgQHCg0RFRgbHiEkJikrLjAzNjg6PD4/QEJFSlBZY255g4uRlZmbnqGkp6utr7CxsK+urayrqainpqSjoqGfnp2bmpmXlpWTkpGPjoyLioiHhYSDgYB/fXx6eHZybmhgVkxANCkgGBIOCwkIBwYFAwIBAQAAAAAAAAAAAAAAAAECAwUHCg0QExUXGhweICIkJykrLjAxMzQ1NzpAR1BcaHSAiZCWm5+jqK60u8DEx8nJycjHxsXEw8LBwL++vby7urm3trW0s7Kxr66trKqpqKelpKOioJ+enJqYlZCJgXZpW0w9LyMaEw4LCQcGBQQDAgEBAAAAAAAAAAAAAAAAAAECAwUHCQsNDxASFBUXGRsdHyEjJCYnKCkrLjQ7RFBcaXV+ho2SmJ+mr7nCy9LX293d3dzc29rZ2NjX1tXU09LS0dDPzs3My8rJyMfGxcTDwsHAv769vLq5t7OvqJ+UhnVkUkAxIxkSDQkHBgUFBAMCAQAAAAAAAAAAAAAAAAAAAAECAwQFBgcICgsMDQ8QEhMVFhgZGhwcHR8iJy42QUxYY2xzeoGIkJuntcPP2uLn6+zt7Ozr6urp6ejn5+bm5eTk4+Lh4eDf3t7d3Nvb2tnY19fW1dTT0c/NyMK5rZ+NemZSPy4hFw8LCAYFBAQDAgEBAAAAAAAAAAAAAAAAAAAAAAABAQECAgMEBAUGBwgJCgsMDQ4PEBESExYaICcwOkRNVVxiaXF7iJipu8za5e3y9fb29vb19fX19PTz8/Py8vHx8PDv7+7u7e3s6+vq6uno6Ofm5eTi4NvVzMGyoY13YU06Kh0TDQgGBAQDAwIBAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQECAgMDBAQFBgYHCAgJCw4TGSAnLzc9Q0hPV2NyhJiuwtPh6/L2+Pn6+vv7+/v7+/v7+vr6+vn5+fn4+Pj39/f29vb19fTz8/Hw7uvn4trOwK+bhW5YRDIjFw8KBgQDAgICAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEBAQICAgMEBgkNEhgeIygsMDY/S1tuhJuyxdXh6u/z9ff4+vz9/f7+/v7+/v7+/f39/f39/f39/Pz8/Pz7+vn49vPw7Obf1Me2o453YEs4KBsRCwYEAgEBAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAECBAcKDREUFxodIis2RllwiJ+0xdLc4+fr7vL1+Pv8/f7+/v7+/v7+/v7+/v7+/v7+/v7+/fz7+fbz7+rk3NLGt6WQe2VPOysdEwsGAwEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAECAwQGCAoMDQ8UGyY1R110jKCxvsnR19zi5+3y9fj6+/z8/f3+/v7+/v7+/f38/Pz8+/v6+ff07+rk3dTKvrCgjXlkUDwsHhMMBgMBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQIDBAQFBgoQGic3S2F3iZmmsbrCydDY4Obs8PP19vj5+vv8/f39/Pv6+fj39vX09PPx7unj3NTKv7Oml4ZzYE08Kx4TDAcDAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQECBAkRHCs7TmBxf4uVn6ewusTO1t3j5+rs7/H09vn6+/r59/Ty7+3r6eno5uTg2tLJvrKlmIp7a1pJOSoeEwwGAwEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACBgwVIC08SldjbXaAiZOfq7fBydDV2t3h5erv8vX29fPw6+bi3tvZ19bU0czFvLGll4l7bV9RQjUoHRMMBgMBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEECA8XICs2QEhQWGFrdoKQnaixub/Fys/V3OPp7u/u6+Xf19DLxsPBwL66tK2jlol6bF5RRTkuIxoSDAcDAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQMGCg8WHSUrMTc+Rk9aZnOAjJWdpKqxuMHL1d7k5uXg2M7EurOsqKakop6YkIZ6bF9RRTkvJh0WEAsGAwEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgMGCg4TFxsfIykvN0BLV2Nudn6FjJSdqbbDz9fa2dLHuq2glo6JhoSCfnlyaV5RRTkvJh4XEQwJBQMBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAgMFCAoNDxEUGB0jKzQ+SFFYX2VsdYGPn7C+yM3LwrWllIV4b2llY2JfWlRNQzkvJh0WEQwJBgQCAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQIDBAYHCAkMDxQaISkxOD1DSFBZZnaJnK25vruxoo98alxSTEhGRUI/OjQtJR4XEQwIBQQCAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBAQICAwQHCg4TGR4jKCwwN0FOX3OIm6iuq6GPe2ZURTozMC4tKyklIRwWEQwIBQMCAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQMFBwoOERQXGh0jLDpLYHWJl56ckX9pVEExJh8cGxoZGBUTEAwJBgQCAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQIDBQYICgsNDxQdKTtPZXiHjoyCcFpFMiMYEQ4NDQwLCgkHBgQCAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBAgMDBAUGChIdLUFVaXd/fnRjTzooGQ4IBgUEBAQEAwICAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQIFCxUjNUhZZ29wZ1hGMyIVCgQCAQEBAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMIEBsqO0tYYGFbTz8vIBQKBAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgULFSEvPEhQU1BHOi0gFAsFAgEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAwgPGSQvOkJGRT82KyAWDQcDAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACBQoSGiQtNTo7ODIqIRgPCQUCAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEDBgwSGSEpLzIxLikiGhILBwMBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEEBwsRFx4lKSsqKCMcFA4JBQIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEEBgoPFhwiJScnIx0XEAsGAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEDBgoQFhwgJCUkHxkTDQgEAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEDBgsRFxwhJCQhHBYQCwYCAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEECA0TGR8kJiQgGxQOCQQCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIFChAXHiQoKCUgGhQNBwQBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQQIDhUdJSotLCgiGxMMBwMBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwcNFB0mLjM0MiwkGxMLBgMBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACBQsUHSgyOj49Ny8lGxIKBQIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEEChMeKjZBSElFPTImGhAJBAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQMJEh4sOkhSVlRMQTMlGA4HAwEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwgRHi09TVtiYlxRQjIjFgwGAwEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACBxAdLT9SYm5xbGJTQS8fEwsFAgEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEGDhssP1Rod358c2VSPiwcEQkEAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQUNGSo+VWx+iYuEd2VPOigZDwgEAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABBAsXKDxUbYOSl5SJeGJLNSQXDQcDAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADCRUlOlJshZiiopqKdV1GMSAUCwYCAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIIEiI2T2qFm6muqZ2JcFdALR0SCgUCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgYQHzNLZ4Sdrre3rZyEa1I8KRoPCAQBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABBQ4cL0djgJyxvsG8rZh/ZUw3JRcOBwMBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEEDBkrQl58mrLCysi9q5N5X0cyIhUMBgIBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMKFic+WXeWscTP0su8po1zWUIuHhIKBQIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgkUJDlTcpGuxNPZ1su4oIdtVD0qGxAJBAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACBxEgNU5sjKrC1N3f18izmoFnTjgmGA4HAwEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEGDx0wSWaGpb/S3+Pf1MKsk3lfRzMiFQwGAwEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQUNGixDX36duMzb4uLZy7ehiG5VPywcEQkFAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAsXKD1YdZOtwtLb3djMvKiReWBJNCMWDQcDAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADCRQjN09qhp+0w83Rz8a5qZV+Z1A7KRoQCAQBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIHER4vRV53jqKwur++ua+hkX1oUz4sHhIKBQIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQYOGSg6UGZ7i5mip6iknZOGdmRRPi0fFAsGAgEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABBAsUIC9BU2RyfYWKi4mEfXNnWUk6Kx4UDAYDAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEDCA8YJDE/TVdgZmpramdiXFNJPTElGhILBgMBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIFCxEaIy43P0VKTU5NS0lEPjcvJh0VDgkFAgEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQQHCxEYHyUqLzI0NTU0Mi8sJyIcFhALBwQCAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAgQHCw8TFxodHyAhISAfHhwaFxMPCwgFAwIBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAgQGCAoMDhARERISEREREA8NCwkHBQQCAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="),
 "format": "Lum8",
@@ -1098,8 +878,8 @@ data = {
 "width": 128
 }
 
-[sub_resource type="ImageTexture" id="ImageTexture_evf60"]
-image = SubResource("Image_6dymn")
+[sub_resource type="ImageTexture" id="ImageTexture_0swnn"]
+image = SubResource("Image_evf60")
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_4kxuq"]
 size = Vector2(1934, 1188)
@@ -1116,7 +896,7 @@ scroll_offset = Vector2(33, 0)
 
 [node name="player" type="CharacterBody2D" parent="." unique_id=1600145561]
 position = Vector2(-4473, 855)
-script = ExtResource("3_ppgk2")
+script = ExtResource("2_jcvqx")
 
 [node name="hitbox" type="CollisionShape2D" parent="player" unique_id=30282243]
 material = SubResource("CanvasItemMaterial_wtcfe")
@@ -1127,7 +907,7 @@ position = Vector2(1.9999847, -18.000011)
 scale = Vector2(0.22857147, 0.192)
 texture = ExtResource("3_ok3ci")
 flip_h = true
-script = ExtResource("4_xr85q")
+script = ExtResource("4_mk1j5")
 
 [node name="camera" type="Camera2D" parent="player" unique_id=740702037]
 zoom = Vector2(0.5, 0.5)
@@ -1182,518 +962,6 @@ text = "[font_size=75][color=red]YOU FAILED[/color][/font_size]"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="start" type="AnimatedSprite2D" parent="CanvasLayer" unique_id=845638361]
-sprite_frames = SubResource("SpriteFrames_l4wpc")
-offset = Vector2(576, 324)
-script = ExtResource("19_50fbu")
-
-[node name="level" type="Node2D" parent="." unique_id=1086800686]
-
-[node name="slime" type="RigidBody2D" parent="level" unique_id=2039479575]
-position = Vector2(4108, 294)
-mass = 0.2
-can_sleep = false
-metadata/type = "purple"
-
-[node name="hitbox" type="CollisionShape2D" parent="level/slime" unique_id=898233289]
-scale = Vector2(5, 5)
-shape = SubResource("RectangleShape2D_7olc6")
-
-[node name="sprite" type="Sprite2D" parent="level/slime/hitbox" unique_id=881869810]
-position = Vector2(0.19999777, -0.40000224)
-scale = Vector2(0.04, 0.04)
-texture = ExtResource("13_wc255")
-
-[node name="slime2" type="RigidBody2D" parent="level" unique_id=1509934355]
-position = Vector2(18880, 840)
-mass = 0.2
-can_sleep = false
-metadata/type = "purple"
-
-[node name="hitbox" type="CollisionShape2D" parent="level/slime2" unique_id=1101962460]
-scale = Vector2(5, 5)
-shape = SubResource("RectangleShape2D_7olc6")
-
-[node name="sprite" type="Sprite2D" parent="level/slime2/hitbox" unique_id=1802613304]
-position = Vector2(0.19999777, -0.40000224)
-scale = Vector2(0.04, 0.04)
-texture = ExtResource("13_wc255")
-
-[node name="slime3" type="RigidBody2D" parent="level" unique_id=1475984363]
-position = Vector2(19470, 846)
-mass = 0.2
-can_sleep = false
-metadata/type = "purple"
-
-[node name="hitbox" type="CollisionShape2D" parent="level/slime3" unique_id=854325125]
-scale = Vector2(5, 5)
-shape = SubResource("RectangleShape2D_7olc6")
-
-[node name="sprite" type="Sprite2D" parent="level/slime3/hitbox" unique_id=1480650532]
-position = Vector2(0.19999777, -0.40000224)
-scale = Vector2(0.04, 0.04)
-texture = ExtResource("13_wc255")
-
-[node name="slime4" type="RigidBody2D" parent="level" unique_id=758062764]
-position = Vector2(20163, 846)
-mass = 0.2
-can_sleep = false
-metadata/type = "purple"
-
-[node name="hitbox" type="CollisionShape2D" parent="level/slime4" unique_id=1175271856]
-scale = Vector2(5, 5)
-shape = SubResource("RectangleShape2D_7olc6")
-
-[node name="sprite" type="Sprite2D" parent="level/slime4/hitbox" unique_id=760362371]
-position = Vector2(0.19999777, -0.40000224)
-scale = Vector2(0.04, 0.04)
-texture = ExtResource("13_wc255")
-
-[node name="checkpoint2" type="Area2D" parent="level" unique_id=1737773800]
-position = Vector2(15700, 177)
-script = ExtResource("10_olg7q")
-
-[node name="hitbox" type="CollisionShape2D" parent="level/checkpoint2" unique_id=408485746]
-position = Vector2(0, 188)
-shape = SubResource("RectangleShape2D_lba0c")
-
-[node name="jello" type="AnimatedSprite2D" parent="level/checkpoint2/hitbox" unique_id=1461125692]
-z_index = -1
-position = Vector2(0, -2)
-sprite_frames = SubResource("SpriteFrames_bkp3o")
-
-[node name="Bite1" type="AudioStreamPlayer" parent="level/checkpoint2" unique_id=1689110431]
-stream = ExtResource("27_cr74b")
-
-[node name="Bite2" type="AudioStreamPlayer" parent="level/checkpoint2" unique_id=1144411436]
-stream = ExtResource("28_uhfbm")
-
-[node name="Bite3" type="AudioStreamPlayer" parent="level/checkpoint2" unique_id=2071217790]
-stream = ExtResource("29_lqb7q")
-
-[node name="checkpoint" type="Area2D" parent="level" unique_id=308182329]
-position = Vector2(5646, 225)
-script = ExtResource("10_olg7q")
-
-[node name="hitbox" type="CollisionShape2D" parent="level/checkpoint" unique_id=456030928]
-position = Vector2(0, 188)
-shape = SubResource("RectangleShape2D_lba0c")
-
-[node name="jello" type="AnimatedSprite2D" parent="level/checkpoint/hitbox" unique_id=1394931713]
-z_index = -1
-position = Vector2(0, -2)
-sprite_frames = SubResource("SpriteFrames_bkp3o")
-
-[node name="Bite1" type="AudioStreamPlayer" parent="level/checkpoint" unique_id=1364042757]
-stream = ExtResource("27_cr74b")
-
-[node name="Bite2" type="AudioStreamPlayer" parent="level/checkpoint" unique_id=444881457]
-stream = ExtResource("28_uhfbm")
-
-[node name="Bite3" type="AudioStreamPlayer" parent="level/checkpoint" unique_id=1915660182]
-stream = ExtResource("29_lqb7q")
-
-[node name="yellow" type="Area2D" parent="level" unique_id=1144792476]
-position = Vector2(-298, 825)
-collision_layer = 2
-script = ExtResource("7_8c41q")
-
-[node name="hitbox" type="CollisionShape2D" parent="level/yellow" unique_id=1912547411]
-position = Vector2(1087, -1091)
-shape = SubResource("RectangleShape2D_8gofh")
-debug_color = Color(1, 1, 0, 0.41960785)
-
-[node name="slime" type="CharacterBody2D" parent="level/yellow" unique_id=1753122061]
-position = Vector2(249.5, -257.5)
-collision_mask = 6
-script = ExtResource("8_olg7q")
-metadata/type = "green"
-
-[node name="hitbox" type="CollisionShape2D" parent="level/yellow/slime" unique_id=2122671951]
-scale = Vector2(5, 5)
-shape = SubResource("RectangleShape2D_7olc6")
-
-[node name="sprite" type="Sprite2D" parent="level/yellow/slime/hitbox" unique_id=1685669662]
-position = Vector2(0.19999777, 0.19999777)
-scale = Vector2(0.04, 0.04)
-texture = ExtResource("9_olg7q")
-
-[node name="red4" type="Area2D" parent="level" unique_id=1872766591]
-position = Vector2(14524, 545)
-collision_layer = 2
-script = ExtResource("4_mx8sn")
-
-[node name="hitbox" type="CollisionShape2D" parent="level/red4" unique_id=999209550]
-position = Vector2(2757.1172, 213.99994)
-scale = Vector2(1.5489776, 1.3705018)
-shape = SubResource("RectangleShape2D_556r4")
-debug_color = Color(1, 1, 0, 0.41960785)
-
-[node name="slime" type="CharacterBody2D" parent="level/red4" unique_id=1843032831]
-position = Vector2(3110, 220)
-collision_mask = 6
-script = ExtResource("2_w8frs")
-metadata/type = "red"
-
-[node name="hitbox" type="CollisionShape2D" parent="level/red4/slime" unique_id=550640508]
-scale = Vector2(5, 5)
-shape = SubResource("RectangleShape2D_7olc6")
-
-[node name="sprite" type="Sprite2D" parent="level/red4/slime/hitbox" unique_id=679472399]
-position = Vector2(0.09999776, 0.09999776)
-scale = Vector2(0.04, 0.04)
-texture = ExtResource("3_mx8sn")
-
-[node name="red3" type="Area2D" parent="level" unique_id=509279419]
-position = Vector2(14524, 545)
-collision_layer = 2
-script = ExtResource("4_mx8sn")
-
-[node name="hitbox" type="CollisionShape2D" parent="level/red3" unique_id=1178035626]
-position = Vector2(2461.5, 273)
-scale = Vector2(1.5489776, 1.3705018)
-shape = SubResource("RectangleShape2D_7agi7")
-debug_color = Color(1, 1, 0, 0.41960785)
-
-[node name="slime" type="CharacterBody2D" parent="level/red3" unique_id=1048853058]
-position = Vector2(3115, 521)
-collision_mask = 6
-script = ExtResource("2_w8frs")
-metadata/type = "red"
-
-[node name="hitbox" type="CollisionShape2D" parent="level/red3/slime" unique_id=139466964]
-scale = Vector2(5, 5)
-shape = SubResource("RectangleShape2D_7olc6")
-
-[node name="sprite" type="Sprite2D" parent="level/red3/slime/hitbox" unique_id=291359736]
-position = Vector2(0.09999776, 0.09999776)
-scale = Vector2(0.04, 0.04)
-texture = ExtResource("3_mx8sn")
-
-[node name="red" type="Area2D" parent="level" unique_id=108581321]
-position = Vector2(-370, 0)
-collision_layer = 2
-script = ExtResource("4_mx8sn")
-
-[node name="hitbox" type="CollisionShape2D" parent="level/red" unique_id=1308490715]
-position = Vector2(2716.5, 709.03125)
-shape = SubResource("RectangleShape2D_nmbfl")
-debug_color = Color(1, 1, 0, 0.41960785)
-
-[node name="slime" type="CharacterBody2D" parent="level/red" unique_id=2014866072]
-position = Vector2(3107, 566)
-collision_mask = 6
-script = ExtResource("2_w8frs")
-metadata/type = "red"
-
-[node name="hitbox" type="CollisionShape2D" parent="level/red/slime" unique_id=537911198]
-scale = Vector2(5, 5)
-shape = SubResource("RectangleShape2D_7olc6")
-
-[node name="sprite" type="Sprite2D" parent="level/red/slime/hitbox" unique_id=187716164]
-position = Vector2(0.09999776, 0.09999776)
-scale = Vector2(0.04, 0.04)
-texture = ExtResource("3_mx8sn")
-
-[node name="path2" type="Path2D" parent="level" unique_id=159854774]
-position = Vector2(10663, 439)
-scale = Vector2(2.5365853, 0.21053451)
-curve = SubResource("Curve2D_7agi7")
-
-[node name="follow" type="PathFollow2D" parent="level/path2" unique_id=1605867415]
-position = Vector2(121.81738, -1181.3015)
-rotation = 0.2067315
-scale = Vector2(0.39423078, 4.6507936)
-rotates = false
-cubic_interp = false
-loop = false
-script = ExtResource("3_64w2a")
-
-[node name="remoteTransform" type="RemoteTransform2D" parent="level/path2/follow" unique_id=1927503087]
-remote_path = NodePath("../../slime")
-update_rotation = false
-update_scale = false
-
-[node name="slime" type="StaticBody2D" parent="level/path2" unique_id=604865954]
-position = Vector2(121.81738, -1181.3015)
-scale = Vector2(0.9999999, 1)
-metadata/type = "jelly"
-
-[node name="hitbox" type="CollisionShape2D" parent="level/path2/slime" unique_id=2087859737]
-material = SubResource("CanvasItemMaterial_y32ns")
-position = Vector2(52.826904, 74.41272)
-scale = Vector2(0.39423075, 4.6507936)
-shape = SubResource("RectangleShape2D_2q6dc")
-debug_color = Color(0, 0.5981013, 0.7127266, 0.41960785)
-
-[node name="jelfish" type="AnimatedSprite2D" parent="level/path2/slime/hitbox" unique_id=1889392626]
-sprite_frames = SubResource("SpriteFrames_4kxuq")
-script = ExtResource("11_xy2fk")
-
-[node name="path" type="Path2D" parent="level" unique_id=511733077]
-position = Vector2(9536, 592)
-scale = Vector2(2.5365853, 0.21501707)
-curve = SubResource("Curve2D_rd3vj")
-
-[node name="follow" type="PathFollow2D" parent="level/path" unique_id=1170533802]
-position = Vector2(121.81738, -1181.3015)
-rotation = 0.2067315
-scale = Vector2(0.39423078, 4.6507936)
-rotates = false
-cubic_interp = false
-loop = false
-script = ExtResource("3_64w2a")
-
-[node name="remoteTransform" type="RemoteTransform2D" parent="level/path/follow" unique_id=1814506669]
-position = Vector2(196.16058, 118.10167)
-remote_path = NodePath("../../platform")
-update_rotation = false
-update_scale = false
-
-[node name="platform" type="AnimatableBody2D" parent="level/path" unique_id=1992280718]
-position = Vector2(84.75952, -627.8572)
-script = ExtResource("4_fpun6")
-
-[node name="hitbox" type="CollisionShape2D" parent="level/path/platform" unique_id=462692707]
-visible = false
-material = SubResource("CanvasItemMaterial_y32ns")
-scale = Vector2(0.39423075, 4.6507936)
-shape = SubResource("ConcavePolygonShape2D_cmcjb")
-disabled = true
-debug_color = Color(0, 0.5981013, 0.7127266, 0.41960785)
-
-[node name="sprite" type="Sprite2D" parent="level/path/platform/hitbox" unique_id=1725613151]
-scale = Vector2(544, 109.5)
-texture = SubResource("CanvasTexture_w7c3h")
-
-[node name="jarona3" type="Area2D" parent="level" unique_id=412496072]
-position = Vector2(5704, -281)
-script = ExtResource("19_8gofh")
-
-[node name="ColorRect" type="ColorRect" parent="level/jarona3" unique_id=1202807780]
-z_index = -1
-material = SubResource("ShaderMaterial_klq6b")
-offset_left = 953.0
-offset_top = 623.0
-offset_right = 5650.0
-offset_bottom = 1311.0
-metadata/_edit_use_anchors_ = true
-
-[node name="bubbles" type="CPUParticles2D" parent="level/jarona3/ColorRect" unique_id=1474162010]
-position = Vector2(2431, 681)
-amount = 100
-texture = ExtResource("2_ppgk2")
-preprocess = 1.03
-explosiveness = 0.07
-randomness = 0.54
-emission_shape = 3
-emission_rect_extents = Vector2(22000, 5)
-gravity = Vector2(0, -300)
-scale_amount_min = 0.01
-scale_amount_max = 0.1
-color_ramp = SubResource("Gradient_b121j")
-
-[node name="hitbox" type="CollisionShape2D" parent="level/jarona3" unique_id=2030589589]
-position = Vector2(3309, 1021)
-shape = SubResource("RectangleShape2D_h6wmr")
-
-[node name="jarona2" type="Area2D" parent="level" unique_id=225764960]
-position = Vector2(-154, -359)
-script = ExtResource("19_8gofh")
-
-[node name="ColorRect" type="ColorRect" parent="level/jarona2" unique_id=1943134283]
-z_index = -1
-material = SubResource("ShaderMaterial_klq6b")
-offset_left = 2985.0
-offset_top = 975.0
-offset_right = 3709.0
-offset_bottom = 1230.0
-
-[node name="bubbles" type="CPUParticles2D" parent="level/jarona2/ColorRect" unique_id=1328394043]
-
-[node name="hitbox" type="CollisionShape2D" parent="level/jarona2" unique_id=1310096364]
-position = Vector2(3339.5, 1083.5)
-shape = SubResource("RectangleShape2D_bkp3o")
-
-[node name="jarona geyser" type="Area2D" parent="level" unique_id=1585013713]
-position = Vector2(-643, -3890)
-scale = Vector2(4.34358, 4.6503396)
-script = ExtResource("19_8gofh")
-
-[node name="ColorRect" type="ColorRect" parent="level/jarona geyser" unique_id=2055134657]
-z_index = -1
-material = SubResource("ShaderMaterial_klq6b")
-offset_left = 2973.8142
-offset_top = 879.29065
-offset_right = 3697.8142
-offset_bottom = 1073.2906
-metadata/_edit_use_anchors_ = true
-
-[node name="bubbles" type="CPUParticles2D" parent="level/jarona geyser/ColorRect" unique_id=1667882425]
-position = Vector2(296, 220)
-amount = 20
-texture = ExtResource("2_ppgk2")
-preprocess = 1.03
-explosiveness = 0.07
-randomness = 0.54
-emission_shape = 3
-emission_rect_extents = Vector2(300, 5)
-gravity = Vector2(0, -300)
-scale_amount_min = 0.01
-scale_amount_max = 0.1
-color = Color(1, 0, 0.41568628, 1)
-color_ramp = SubResource("Gradient_b121j")
-
-[node name="hitbox" type="CollisionShape2D" parent="level/jarona geyser" unique_id=317655054]
-position = Vector2(3327.5, 987.9182)
-shape = SubResource("RectangleShape2D_bkp3o")
-
-[node name="geyser" type="CPUParticles2D" parent="level/jarona geyser" unique_id=1158982046]
-position = Vector2(3078.3364, 905.5252)
-amount = 100
-texture = ExtResource("23_5k0ak")
-direction = Vector2(0, -1)
-spread = 12.62
-initial_velocity_min = 150.31
-initial_velocity_max = 269.13
-angular_velocity_min = -99.81
-angular_velocity_max = 173.29
-linear_accel_min = -100.0
-linear_accel_max = -100.0
-angle_min = -313.7
-angle_max = 244.1
-color = Color(1, 0, 0, 0.25882354)
-script = ExtResource("24_wu01b")
-
-[node name="hitbox" type="Area2D" parent="level/jarona geyser/geyser" unique_id=988986713]
-
-[node name="hitbox" type="CollisionShape2D" parent="level/jarona geyser/geyser/hitbox" unique_id=159724875]
-position = Vector2(0, -20.805191)
-shape = SubResource("RectangleShape2D_6moqy")
-
-[node name="Timer" type="Timer" parent="level/jarona geyser/geyser" unique_id=614521388]
-autostart = true
-
-[node name="geyser2" type="CPUParticles2D" parent="level/jarona geyser" unique_id=1234967995]
-position = Vector2(3437.9478, 904.8802)
-amount = 100
-texture = ExtResource("23_5k0ak")
-direction = Vector2(0, -1)
-spread = 12.62
-initial_velocity_min = 150.31
-initial_velocity_max = 269.13
-angular_velocity_min = -99.81
-angular_velocity_max = 173.29
-linear_accel_min = -100.0
-linear_accel_max = -100.0
-angle_min = -313.7
-angle_max = 244.1
-color = Color(1, 0, 0, 0.25882354)
-script = ExtResource("24_wu01b")
-
-[node name="hitbox" type="Area2D" parent="level/jarona geyser/geyser2" unique_id=377556995]
-
-[node name="hitbox" type="CollisionShape2D" parent="level/jarona geyser/geyser2/hitbox" unique_id=988231483]
-position = Vector2(0, -20.805191)
-shape = SubResource("RectangleShape2D_6moqy")
-
-[node name="Timer" type="Timer" parent="level/jarona geyser/geyser2" unique_id=249031116]
-autostart = true
-
-[node name="jarona" type="Area2D" parent="level" unique_id=1900548375]
-position = Vector2(1104, -349)
-script = ExtResource("19_8gofh")
-
-[node name="ColorRect" type="ColorRect" parent="level/jarona" unique_id=40623188]
-z_index = -1
-material = SubResource("ShaderMaterial_klq6b")
-offset_left = 2985.0
-offset_top = 975.0
-offset_right = 3709.0
-offset_bottom = 1230.0
-
-[node name="bubbles" type="CPUParticles2D" parent="level/jarona/ColorRect" unique_id=411832932]
-position = Vector2(296, 220)
-amount = 20
-texture = ExtResource("2_ppgk2")
-preprocess = 1.03
-explosiveness = 0.07
-randomness = 0.54
-emission_shape = 3
-emission_rect_extents = Vector2(300, 5)
-gravity = Vector2(0, -300)
-scale_amount_min = 0.01
-scale_amount_max = 0.1
-color_ramp = SubResource("Gradient_b121j")
-
-[node name="hitbox" type="CollisionShape2D" parent="level/jarona" unique_id=1439656498]
-position = Vector2(3339.5, 1083.5)
-shape = SubResource("RectangleShape2D_bkp3o")
-
-[node name="jarona4" type="Area2D" parent="level" unique_id=950907733]
-position = Vector2(19472, 300)
-scale = Vector2(3.0800097, 1)
-script = ExtResource("19_8gofh")
-
-[node name="ColorRect" type="ColorRect" parent="level/jarona4" unique_id=314480291]
-z_index = -1
-material = SubResource("ShaderMaterial_klq6b")
-offset_left = -355.0
-offset_top = -92.0
-offset_right = 369.0
-offset_bottom = 163.0
-metadata/_edit_use_anchors_ = true
-
-[node name="bubbles" type="CPUParticles2D" parent="level/jarona4/ColorRect" unique_id=876403121]
-position = Vector2(296, 220)
-amount = 20
-texture = ExtResource("2_ppgk2")
-preprocess = 1.03
-explosiveness = 0.07
-randomness = 0.54
-emission_shape = 3
-emission_rect_extents = Vector2(300, 5)
-gravity = Vector2(0, -300)
-scale_amount_min = 0.01
-scale_amount_max = 0.1
-color_ramp = SubResource("Gradient_b121j")
-
-[node name="hitbox" type="CollisionShape2D" parent="level/jarona4" unique_id=935130774]
-position = Vector2(-0.5, 16.5)
-shape = SubResource("RectangleShape2D_bkp3o")
-
-[node name="jarona5" type="Area2D" parent="level" unique_id=983564002]
-position = Vector2(22069, 958)
-scale = Vector2(3.0800097, 1)
-script = ExtResource("19_8gofh")
-
-[node name="ColorRect" type="ColorRect" parent="level/jarona5" unique_id=142282768]
-z_index = -1
-material = SubResource("ShaderMaterial_klq6b")
-offset_left = -355.0
-offset_top = -92.0
-offset_right = 369.0
-offset_bottom = 163.0
-metadata/_edit_use_anchors_ = true
-
-[node name="bubbles" type="CPUParticles2D" parent="level/jarona5/ColorRect" unique_id=1116904693]
-position = Vector2(296, 220)
-amount = 20
-texture = ExtResource("2_ppgk2")
-preprocess = 1.03
-explosiveness = 0.07
-randomness = 0.54
-emission_shape = 3
-emission_rect_extents = Vector2(300, 5)
-gravity = Vector2(0, -300)
-scale_amount_min = 0.01
-scale_amount_max = 0.1
-color_ramp = SubResource("Gradient_b121j")
-
-[node name="hitbox" type="CollisionShape2D" parent="level/jarona5" unique_id=1205179654]
-position = Vector2(-0.5, 16.5)
-shape = SubResource("RectangleShape2D_bkp3o")
-
 [node name="AnimatableBody2D" type="AnimatableBody2D" parent="." unique_id=1379948550]
 position = Vector2(-3695, 1010)
 script = ExtResource("47_jcvqx")
@@ -1701,9 +969,9 @@ script = ExtResource("47_jcvqx")
 [node name="Sprite2D" type="Sprite2D" parent="AnimatableBody2D" unique_id=1456654935]
 texture_repeat = 2
 material = SubResource("ShaderMaterial_mm1bc")
-position = Vector2(-1464.9003, -120.00972)
+position = Vector2(-1465.7484, -120.00972)
 rotation = 1.5707964
-scale = Vector2(0.71976054, 1.2823309)
+scale = Vector2(0.71976054, 1.2799717)
 texture = ExtResource("49_cnhtn")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="AnimatableBody2D" unique_id=2001964461]
@@ -1729,7 +997,7 @@ material = SubResource("ShaderMaterial_hwi7d")
 position = Vector2(-4444, 33)
 scale = Vector2(0.99999994, 1)
 color = Color(1, 1, 0.6627451, 0.0627451)
-texture = SubResource("ImageTexture_ihvbh")
+texture = SubResource("ImageTexture_6dymn")
 invert_border = 0.1
 polygon = PackedVector2Array(-67, -132, -59, -28, 1, 67, 32, 74, 43, 82, 145, 169, 193, 299, 368, 1230, 1224, 1186, 444, 166, 443, 30, 350, -35, 350, -133, 1214, -1, 1612.0002, -713, -1519, -987, -662, -70)
 uv = PackedVector2Array(59.359943, 35.094723, 59.686996, 39.363556, 62.139885, 43.262966, 63.40721, 43.550293, 63.856907, 43.878666, 68.026825, 47.449707, 69.989136, 52.785748, 77.143394, 91, 112.13796, 89.193954, 80.25039, 47.32657, 80.20951, 41.744247, 76.40753, 39.07623, 76.40753, 35.053677, 111.72915, 40.47181, 128, 11.24673, 0, 0, 35.03545, 37.639603)
@@ -1802,7 +1070,7 @@ material = SubResource("ShaderMaterial_fiq2m")
 position = Vector2(-4444, 33)
 scale = Vector2(0.9999998, 1)
 color = Color(0, 0.023529412, 0, 0.12156863)
-texture = SubResource("ImageTexture_evf60")
+texture = SubResource("ImageTexture_0swnn")
 invert_enabled = true
 invert_border = 5023.3
 polygon = PackedVector2Array(-55, -132, -57, -18, 4, 67, 44, 67, 44, 82, 121, 167, 143, 167, 165, 236, 190, 301, 332, 1068, 1145.0002, 1067, 547, 293, 444, 166, 443, 30, 424, -1, 382, -23, 350, -35, 350, -133, 743, -133, 743, -232, 943.00024, -232, 944.00024, -333, 1044.0002, -333, 1045.0002, -434, 1144.0002, -434, 1145.0002, -534, 1445.0002, -533, 1444.0002, -631, 1639.0002, -633, 1690.0002, -761, -1632.0005, -900, -1879.0005, -634, -1106.0005, -534, -961.0005, -534, -961.0005, -434, -661, -435, -657, -232, -355, -229, -358, -132)
