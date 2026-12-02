@@ -34,6 +34,17 @@ signal health_changed(new_health: float)
 @export var stuck_to_ceiling = false
 @export var spawn_position = null
 
+# --- WATER VARIABLES ---
+@export_group("Water Physics")
+@export var water_tilemap: TileMapLayer
+@export var water_gravity_scale: float = 0.3
+@export var water_max_fall_speed: float = 100.0
+@export var swim_up_speed: float = 150.0
+@export var water_jump_power: float = 450.0 # Weaker than normal jump_power (700)
+
+var is_underwater: bool = false
+var is_at_water_surface: bool = false
+
 signal TileChanged(tile_type: TileType)
 enum TileType {
 	NONE,
@@ -105,11 +116,30 @@ func get_tile_type(layer: TileMapLayer, world_pos: Vector2) -> String:
 	var value = data.get_custom_data("type")
 	return value if value is String else ""
 
+# --- WATER CHECKING ---
+func check_water() -> void:
+	if water_tilemap == null:
+		water_tilemap = get_tree().current_scene.find_child("water", true, false) as TileMapLayer
+		if water_tilemap == null:
+			is_underwater = false
+			is_at_water_surface = false
+			return
+			
+	# Check center for underwater status
+	var cell = water_tilemap.local_to_map(water_tilemap.to_local(global_position))
+	is_underwater = water_tilemap.get_cell_source_id(cell) != -1
+	
+	# Check if the tile ABOVE the player is empty. If so, they are at the surface!
+	var above_cell = cell + Vector2i(0, -1)
+	is_at_water_surface = is_underwater and water_tilemap.get_cell_source_id(above_cell) == -1
+
 func _ready():
 	spawn_position = self.global_position
 	StateChanged.connect(on_state_change)
 
 func _physics_process(delta: float):
+	check_water()
+
 	if !on_floor:
 		current_friction = air_friction
 		current_speed = air_speed
@@ -131,13 +161,35 @@ func _physics_process(delta: float):
 	current_gravity += gravity_modifier
 	current_gravity = clamp(current_gravity, 0, INF)
 	
+	if is_underwater:
+		current_gravity *= water_gravity_scale
+	
 	velocity.x += current_speed * (int(Input.is_action_pressed("right")) - int(Input.is_action_pressed("left")))
 	velocity.x *= current_friction
 	
-	if (on_floor || (on_ceiling && stuck_to_ceiling) || side_friction == 0.5) && Input.is_action_pressed("jump"):
+	var can_jump = (on_floor || (on_ceiling && stuck_to_ceiling) || side_friction == 0.5)
+	
+	# --- WATER / JUMP LOGIC ---
+	if is_underwater:
+		if Input.is_action_just_pressed("jump") and is_at_water_surface:
+			# JUMP OUT OF WATER
+			velocity.y = -water_jump_power
+		elif Input.is_action_pressed("jump"):
+			# Swim up
+			velocity.y = move_toward(velocity.y, -swim_up_speed, 800 * delta)
+		else:
+			# Sink slowly
+			velocity.y += current_gravity * delta
+			if velocity.y > water_max_fall_speed:
+				velocity.y = water_max_fall_speed
+	elif can_jump && Input.is_action_pressed("jump"):
+		# Normal jump
 		velocity.y -= current_jump_power
 	else:
+		# Normal gravity
 		velocity.y += current_gravity * delta
+	# ---------------------------
+		
 	velocity.y *= side_friction
 	
 	var last_v = velocity
@@ -170,8 +222,8 @@ func _physics_process(delta: float):
 			var tile = get_tile_type(collider, collision.get_position() - normal * 2)
 			match tile:
 				"bouncy":
-					tile_type = TileType.BOUNCY # update tile type to enum
-					var bounce = 0.1 if Input.is_action_pressed("down") else 0.5
+					tile_type = TileType.BOUNCY 
+					var bounce = 0.1 if Input.is_action_pressed("down") else 0.3
 					if hori:
 						velocity.x = -last_v.x * bounce
 					else:

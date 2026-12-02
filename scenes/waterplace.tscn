@@ -3,8 +3,11 @@
 [ext_resource type="PackedScene" uid="uid://bowkv52chqd7c" path="res://scenes/parallax_2d.tscn" id="1_at3jw"]
 [ext_resource type="Script" uid="uid://bxgwhtdx5bi2q" path="res://scenes/player_movement.gd" id="2_q2sob"]
 [ext_resource type="Texture2D" uid="uid://ceah7yejsmjvs" path="res://image assets/sdtro.png" id="3_aw7mg"]
+<<<<<<< Updated upstream
 [ext_resource type="Script" uid="uid://c1s85nh5buw6f" path="res://sprite.gd" id="4_bjesk"]
 [ext_resource type="Script" uid="uid://b7ct1xwm2h00p" path="res://camera.gd" id="5_j1mnr"]
+=======
+>>>>>>> Stashed changes
 [ext_resource type="AudioStream" uid="uid://bjix07p152xu" path="res://audio/boing3.wav" id="6_jhvnw"]
 [ext_resource type="AudioStream" uid="uid://dgckjeifib5nh" path="res://music/space_adventure.mp3" id="7_q0krt"]
 [ext_resource type="Script" uid="uid://05cjtwa7fklp" path="res://scripts/checkpoint_saved.gd" id="8_ln3pp"]
@@ -12,12 +15,12 @@
 [ext_resource type="Texture2D" uid="uid://d0tcfa3okx38w" path="res://image assets/2026_11_14_0tt_Kleki.png" id="10_3tspk"]
 [ext_resource type="Texture2D" uid="uid://c2yx4e1aktd3" path="res://image assets/ground_tiles_dark.png" id="11_8fblv"]
 [ext_resource type="Texture2D" uid="uid://5oxnie65qaod" path="res://image assets/ground_tiles.png" id="12_lb1ie"]
-[ext_resource type="Script" uid="uid://y6rnx7pyd5pw" path="res://scripts/fade thing.gd" id="13_6myx7"]
 [ext_resource type="Texture2D" uid="uid://bp0402l2t53a8" path="res://image assets/frontlayertileset.png" id="13_q2sob"]
 [ext_resource type="PackedScene" uid="uid://bk5tnwqb1d5gv" path="res://button.tscn" id="14_7w3pd"]
 [ext_resource type="Texture2D" uid="uid://c4uwqu7iqr3ky" path="res://image assets/slime tileset.png" id="15_ux358"]
 [ext_resource type="Shader" uid="uid://b6ofhjwjmug0a" path="res://scripts/moltenjello.gdshader" id="16_fo4ap"]
 [ext_resource type="Texture2D" uid="uid://8vhv8h576xaj" path="res://image assets/norm.png" id="17_ggqsq"]
+<<<<<<< Updated upstream
 [ext_resource type="Script" uid="uid://bt1763tnbx8oo" path="res://scripts/water.gd" id="18_ldv48"]
 
 [sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_wtcfe"]
@@ -26,6 +29,14 @@
 size = Vector2(71, 138)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_1vrpp"]
+=======
+[ext_resource type="Texture2D" uid="uid://c35vdkfinsbsp" path="res://image assets/slime_tileset.png" id="18_aw7mg"]
+[ext_resource type="Script" uid="uid://bu538ltc5s6cf" path="res://scripts/sprite.gd" id="18_bjesk"]
+[ext_resource type="Script" uid="uid://bt1763tnbx8oo" path="res://scripts/water.gd" id="18_ldv48"]
+[ext_resource type="Script" uid="uid://c7hgfjcw6cvmv" path="res://scripts/camera.gd" id="19_aw7mg"]
+[ext_resource type="Script" uid="uid://cdary3jmonglf" path="res://scripts/enemy_spawn.gd" id="19_bjesk"]
+[ext_resource type="Texture2D" uid="uid://2oh1um0mb6ua" path="res://image assets/chillslime.png" id="20_j1mnr"]
+>>>>>>> Stashed changes
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_mmx0x"]
 size = Vector2(400, 400)
@@ -5553,6 +5564,7 @@ tile_size = Vector2i(100, 100)
 sources/0 = SubResource("TileSetAtlasSource_65ccc")
 sources/1 = SubResource("TileSetAtlasSource_xo828")
 
+<<<<<<< Updated upstream
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_rfaey"]
 texture = ExtResource("15_ux358")
 texture_region_size = Vector2i(100, 100)
@@ -5705,6 +5717,8 @@ texture_region_size = Vector2i(100, 100)
 tile_size = Vector2i(100, 100)
 sources/2 = SubResource("TileSetAtlasSource_rfaey")
 
+=======
+>>>>>>> Stashed changes
 [sub_resource type="Image" id="Image_q2sob"]
 data = {
 "data": PackedByteArray("AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP8A/wD/AP8A/wAAAP8A/wAAAAAAAAAAAAAAAAAAAAAAAAAAAP8AAAD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAf8B/wH/Af8B/wAAAf8B/wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH/Af8B/wH/Af8B/wH/Af8B/wH/Af8B/wH/AAAAAAAAAP8A/wD/AP8A/wD/AAAAAAAAAAAAAAAAAv8C/wL/Av8C/wAAAAAAAAAAAP8A/wD/AP8AAAAAAAAA/wD/AAAAAAL/Av8C/wL/Av8C/wL/Av8C/wL/Av8AAAAAAAAAAAAAAf8B/wH/Af8AAAAAAAAAAAAAAAAAAAAAA/8D/wP/A/8D/wD/AP8AAAAAAf8B/wH/Af8AAAAAAAAB/wH/AAAAAAP/A/8D/wP/A/8D/wAAAAAAAAAAAAAAAAAAAAAAAAAA"),
@@ -6704,7 +6718,17 @@ sources/0 = SubResource("TileSetAtlasSource_bs4pw")
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_at3jw"]
 size = Vector2(6239, 2719)
 
+<<<<<<< Updated upstream
 [node name="level" type="Node2D" unique_id=1801803192]
+=======
+[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_q0krt"]
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_ln3pp"]
+radius = 28.62
+height = 150.34
+
+[node name="level3" type="Node2D" unique_id=1801803192]
+>>>>>>> Stashed changes
 
 [node name="backgound" parent="." unique_id=1550976510 instance=ExtResource("1_at3jw")]
 z_index = -10
@@ -6803,7 +6827,6 @@ tile_set = SubResource("TileSet_bkp3o")
 [node name="foreground terrain" type="TileMapLayer" parent="tiles" unique_id=1869823514]
 tile_map_data = PackedByteArray("AADM/wkAAAAFAAQAADDN/woAAAAJAAMAABDN/wsAAAAFAAQAABDM/woAAAAFAAUAADDL/woAAAAIAAMAAADL/wsAAAAIAAMAAADL/wwAAAAIAAMAAADM/wsAAAAIAAMAAADN/wwAAAAFAAUAADDL/w0AAAAIAAMAAADM/wwAAAAIAAMAAADM/w0AAAAIAAMAAADM/wgAAAAFAAQAADDL/wgAAAAIAAMAAADL/wkAAAAIAAMAAADR/w4AAAAFAAUAAFDR/wwAAAAJAAMAAADS/wUAAAAJAAMAAADT/wUAAAAJAAMAAFDW/wcAAAAJAAMAAFDX/wkAAAAJAAMAAFDS/w4AAAAIAAMAAADS/w0AAAAIAAMAAADT/w0AAAAIAAMAAADT/w4AAAAIAAMAAADT/w8AAAAIAAMAAADU/w0AAAAIAAMAAADU/w4AAAAIAAMAAADU/w8AAAAIAAMAAADV/w4AAAAIAAMAAADV/w8AAAAIAAMAAADV/w0AAAAIAAMAAADW/w4AAAAIAAMAAADW/w8AAAAIAAMAAADX/w4AAAAFAAQAADDX/w8AAAAFAAUAADDR/w0AAAAFAAQAAADS/wkAAAAFAAQAAADS/woAAAAFAAQAAADS/wsAAAAFAAQAAADS/wYAAAAFAAQAAADS/wcAAAAFAAQAAADS/wgAAAAFAAQAAADT/wYAAAAFAAQAADDU/wcAAAAFAAQAAFDV/wcAAAAFAAQAAFDW/wgAAAAFAAQAADDX/woAAAAFAAQAADDX/wsAAAAFAAQAADDX/wwAAAAFAAQAADDX/w0AAAAFAAQAADDS/wwAAAAFAAUAAFDW/wkAAAAFAAUAADDT/wcAAAAFAAUAADDV/wgAAAAIAAMAAADU/wgAAAAIAAMAAADT/wgAAAAIAAMAAADT/wkAAAAIAAMAAADU/wkAAAAIAAMAAADV/wkAAAAIAAMAAADV/woAAAAIAAMAAADU/woAAAAIAAMAAADT/woAAAAIAAMAAADT/wsAAAAIAAMAAADU/wsAAAAIAAMAAADU/wwAAAAIAAMAAADT/wwAAAAIAAMAAADV/wwAAAAIAAMAAADV/wsAAAAIAAMAAADW/woAAAAIAAMAAADW/wsAAAAIAAMAAADW/wwAAAAIAAMAAADW/w0AAAAIAAMAAAA=")
 tile_set = SubResource("TileSet_mm1bc")
-script = ExtResource("13_6myx7")
 
 [node name="Button" parent="tiles" unique_id=1548169349 instance=ExtResource("14_7w3pd")]
 position = Vector2(10506, 4)
@@ -6829,3 +6852,44 @@ position = Vector2(-3783, 924)
 position = Vector2(1822.5, -304.5)
 shape = SubResource("RectangleShape2D_at3jw")
 debug_color = Color(0, 0.6, 0.69803923, 0)
+<<<<<<< Updated upstream
+=======
+
+[node name="player" type="CharacterBody2D" parent="." unique_id=1423792519]
+position = Vector2(-4842, 953)
+collision_layer = 8
+collision_mask = 25
+platform_floor_layers = 4294967279
+script = ExtResource("2_at3jw")
+
+[node name="hitbox" type="CollisionShape2D" parent="player" unique_id=640685605]
+material = SubResource("CanvasItemMaterial_q0krt")
+shape = SubResource("CapsuleShape2D_ln3pp")
+
+[node name="sprite" type="Sprite2D" parent="player/hitbox" unique_id=524790825 node_paths=PackedStringArray("waterTileMap", "foregroundTileMap", "backgroundTileMap")]
+position = Vector2(1.9999847, -18.000011)
+scale = Vector2(0.22857147, 0.192)
+texture = ExtResource("3_aw7mg")
+flip_h = true
+script = ExtResource("18_bjesk")
+waterTileMap = NodePath("../../../tiles/terrain")
+foregroundTileMap = NodePath("../../../tiles/foreground terrain")
+backgroundTileMap = NodePath("../../../tiles/bg terrain")
+bouncyOverlayScale = 4.295
+
+[node name="camera" type="Camera2D" parent="player" unique_id=716703922]
+zoom = Vector2(0.5, 0.5)
+position_smoothing_enabled = true
+script = ExtResource("19_aw7mg")
+
+[node name="boing" type="AudioStreamPlayer2D" parent="player" unique_id=1738839640]
+stream = ExtResource("6_jhvnw")
+
+[node name="hurtbox" type="Area2D" parent="player" unique_id=546297183]
+collision_layer = 0
+collision_mask = 4
+
+[node name="hitbox" type="CollisionShape2D" parent="player/hurtbox" unique_id=676962094]
+material = SubResource("CanvasItemMaterial_q0krt")
+shape = SubResource("CapsuleShape2D_ln3pp")
+>>>>>>> Stashed changes
