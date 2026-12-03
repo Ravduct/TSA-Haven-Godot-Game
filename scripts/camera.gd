@@ -1,5 +1,3 @@
-<<<<<<< Updated upstream
-=======
 extends Camera2D
 
 @export var layers: Array[TileMapLayer] = []
@@ -144,4 +142,3 @@ func _process(delta):
 	var finalZoom := baseZoom * extraZoom
 	zoom = Vector2(finalZoom, finalZoom)
 	updatePosition()
->>>>>>> Stashed changes

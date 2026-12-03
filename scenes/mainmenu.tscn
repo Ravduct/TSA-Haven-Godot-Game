@@ -1,12 +1,12 @@
 [gd_scene format=4 uid="uid://dp5xjbnngysre"]
 
-[ext_resource type="Script" uid="uid://cyrhcb7mnebhw" path="res://scenes/node_2d.gd" id="1_6pj40"]
-[ext_resource type="Shader" uid="uid://h6weoeyh55tu" path="res://scenes/mainmenu.gdshader" id="1_gjjcl"]
+[ext_resource type="Script" uid="uid://cyrhcb7mnebhw" path="res://scripts/background_rotation.gd" id="1_6pj40"]
+[ext_resource type="Shader" uid="uid://h6weoeyh55tu" path="res://shaders/mainmenu.gdshader" id="1_gjjcl"]
 [ext_resource type="Texture2D" uid="uid://gjrqn0h5stmd" path="res://image assets/jelly planet better.png" id="2_gjjcl"]
 [ext_resource type="Texture2D" uid="uid://cqm2kvhaverhr" path="res://image assets/space bg EVEN BETTER.png" id="3_6pj40"]
-[ext_resource type="Script" uid="uid://ct44nowtflopa" path="res://scenes/more variation bg.gd" id="3_kait0"]
+[ext_resource type="Script" uid="uid://ct44nowtflopa" path="res://scripts/more_bg_rotation.gd" id="3_kait0"]
 [ext_resource type="Texture2D" uid="uid://b4lwj0hcwkwvy" path="res://image assets/settings.png" id="5_4hago"]
-[ext_resource type="Shader" uid="uid://cjpxjfloo6u3y" path="res://scenes/planet glow.gdshader" id="5_fsdjo"]
+[ext_resource type="Shader" uid="uid://cjpxjfloo6u3y" path="res://shaders/planet glow.gdshader" id="5_fsdjo"]
 [ext_resource type="Script" uid="uid://cs6c358iiq2ou" path="res://scripts/settings_in.gd" id="5_gjjcl"]
 [ext_resource type="Texture2D" uid="uid://df2a0gm1xymeb" path="res://image assets/CREDITS.png" id="6_gjjcl"]
 [ext_resource type="Texture2D" uid="uid://b15ru8k0gytqt" path="res://image assets/outer jelly planet.png" id="6_prb5i"]
@@ -16,7 +16,7 @@
 [ext_resource type="Script" uid="uid://f8vfmpa3uhga" path="res://scripts/back_button.gd" id="10_4hago"]
 [ext_resource type="Script" uid="uid://cu4yvmr8d2hwq" path="res://scripts/sfx_volume.gd" id="13_gjjcl"]
 [ext_resource type="Script" uid="uid://bs1kq36lhjwgt" path="res://scripts/music_volume.gd" id="14_kait0"]
-[ext_resource type="Script" uid="uid://bac6d0do3gipk" path="res://scenes/mainMenuCamera.gd" id="15_fsdjo"]
+[ext_resource type="Script" uid="uid://bac6d0do3gipk" path="res://scripts/mainMenuCamera.gd" id="15_fsdjo"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_4kxuq"]
 shader = ExtResource("1_gjjcl")
@@ -85,13 +85,13 @@ data = PackedByteArray("SUQzAwAAAAAAO1RZRVIAAAAFAAAAMjAyNlRFTkMAAAAVAAAATEFNRSBp
 
 [node name="menu" type="Node2D" unique_id=58521646]
 
-[node name="Node2D" type="Node2D" parent="." unique_id=566587846]
+[node name="bg" type="Node2D" parent="." unique_id=566587846]
 position = Vector2(1206, 535)
 scale = Vector2(400, 400)
 skew = 0.28797925
 script = ExtResource("1_6pj40")
 
-[node name="Sprite2D" type="Sprite2D" parent="Node2D" unique_id=1329841384]
+[node name="rotaty" type="Sprite2D" parent="bg" unique_id=1329841384]
 modulate = Color(0, 0, 0, 1)
 self_modulate = Color(0, 0, 0, 1)
 texture_repeat = 2
@@ -102,7 +102,7 @@ skew = -0.27672827
 texture = ExtResource("3_6pj40")
 script = ExtResource("3_kait0")
 
-[node name="stars" type="CPUParticles2D" parent="Node2D" unique_id=1530533612]
+[node name="stars" type="CPUParticles2D" parent="bg" unique_id=1530533612]
 amount = 200
 lifetime = 5.0
 preprocess = 8.41

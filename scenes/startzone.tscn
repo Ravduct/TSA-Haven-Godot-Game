@@ -774,7 +774,7 @@ func updateJelly(delta: float, grounded: bool) -> void:
 size = Vector2(400, 400)
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_glp5s"]
-texture = ExtResource("47_2s4no")
+texture = ExtResource("11_l71op")
 texture_region_size = Vector2i(100, 100)
 0:0/0 = 0
 0:0/0/z_index = -1
@@ -1395,7 +1395,7 @@ shader = SubResource("Shader_6170y")
 
 >>>>>>> Stashed changes
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_cuxn2"]
-texture = ExtResource("48_ddyyg")
+texture = ExtResource("12_u3lvm")
 texture_region_size = Vector2i(100, 100)
 0:0/next_alternative_id = 5
 0:0/0 = 0
@@ -1883,8 +1883,118 @@ custom_data_layer_0/name = "type"
 custom_data_layer_0/type = 4
 sources/2 = SubResource("TileSetAtlasSource_cuxn2")
 
+[sub_resource type="GDScript" id="GDScript_ceexg"]
+script/source = "extends Node
+
+@export var layer: TileMapLayer
+@export var layerNodeName: String = \"terrain\"
+@export var overlayTypes: Array[String] = []
+@export var overlayTextures: Array[Texture2D] = []
+@export var overlayScales: Array[float] = []
+@export var overlayWorldSize: float = 256.0
+@export_range(0.0, 1.0) var overlayStrength: float = 0.6
+@export_enum(\"Mix\", \"Multiply\", \"Overlay\") var overlayBlend: int = 0
+
+const MAX_OVERLAYS := 8
+
+var applied: bool = false
+var waited: float = 0.0
+var warned: bool = false
+
+func _ready():
+	var me: Node = self
+	if layer == null and me is TileMapLayer:
+		layer = me as TileMapLayer
+	if layer == null:
+		var root := get_tree().current_scene
+		if root == null:
+			root = get_tree().root
+		layer = root.find_child(layerNodeName, true, false) as TileMapLayer
+	if layer == null:
+		push_error(\"OVERLAY: no TileMapLayer found. Assign one or fix layerNodeName.\")
+		set_process(false)
+
+func _process(delta):
+	if applied or layer == null:
+		return
+	waited += delta
+	var mat := layer.material as ShaderMaterial
+	if mat != null and mat.shader != null:
+		var gridSize = mat.get_shader_parameter(\"gridSize\")
+		if gridSize != null and gridSize != Vector2i.ZERO:
+			refresh()
+			applied = true
+			return
+	if waited > 3.0 and not warned:
+		warned = true
+		diagnose()
+
+func diagnose() -> void:
+	var layerLabel := str(layer.name)
+	if layer.material == null:
+		push_warning(\"OVERLAY: '\" + layerLabel + \"' has no material, so the jiggle script is not running on it. Check that the player sprite has the latest jiggleEffects.gd and that its Layer Node Name matches '\" + layerLabel + \"'.\")
+	elif not (layer.material is ShaderMaterial):
+		push_warning(\"OVERLAY: '\" + layerLabel + \"' has a material that is not a ShaderMaterial.\")
+	else:
+		push_warning(\"OVERLAY: the jiggle grid was never built for '\" + layerLabel + \"'. Check its TileSet has a 'type' custom data layer.\")
+
+func refresh() -> void:
+	var mat := layer.material as ShaderMaterial
+	if mat == null or layer.tile_set == null:
+		return
+	var rect := layer.get_used_rect()
+	if rect.size.x <= 0 or rect.size.y <= 0:
+		return
+
+	var hasType := layer.tile_set.has_custom_data_layer_by_name(\"type\")
+	var hasOverlayUniform := false
+	for u in mat.shader.get_shader_uniform_list():
+		if u[\"name\"] == \"typeData\":
+			hasOverlayUniform = true
+	if not hasOverlayUniform:
+		push_warning(\"OVERLAY: the shader on '\" + str(layer.name) + \"' has no overlay support. Replace the player sprite's script with the latest jiggleEffects.gd.\")
+
+	var matched := 0
+	var typeBytes := PackedByteArray()
+	typeBytes.resize(rect.size.x * rect.size.y)
+	typeBytes.fill(0)
+
+	for cell in layer.get_used_cells():
+		var t := \"\"
+		if hasType:
+			var data := layer.get_cell_tile_data(cell)
+			if data != null:
+				var v = data.get_custom_data(\"type\")
+				if v is String:
+					t = v
+		var index := overlayTypes.find(t)
+		if index >= 0 and index < MAX_OVERLAYS and index < overlayTextures.size() and overlayTextures[index] != null:
+			var cx: int = cell.x - rect.position.x
+			var cy: int = cell.y - rect.position.y
+			typeBytes[cy * rect.size.x + cx] = index + 1
+			matched += 1
+
+	var typeImage := Image.create_from_data(rect.size.x, rect.size.y, false, Image.FORMAT_R8, typeBytes)
+	mat.set_shader_parameter(\"typeData\", ImageTexture.create_from_image(typeImage))
+
+	var scales := PackedFloat32Array()
+	scales.resize(MAX_OVERLAYS)
+	for i in MAX_OVERLAYS:
+		var tex: Texture2D = overlayTextures[i] if i < overlayTextures.size() else null
+		mat.set_shader_parameter(\"overlay\" + str(i + 1), tex)
+		scales[i] = overlayScales[i] if i < overlayScales.size() else 1.0
+	mat.set_shader_parameter(\"overlayScale\", scales)
+	mat.set_shader_parameter(\"overlayStrength\", overlayStrength)
+	mat.set_shader_parameter(\"overlayBlend\", overlayBlend)
+	mat.set_shader_parameter(\"overlayWorldSize\", overlayWorldSize)
+
+	print(\"OVERLAY: \", matched, \" tiles matched the types \", overlayTypes)
+	if matched == 0:
+		push_warning(\"OVERLAY: no tiles matched. Check Overlay Types against the 'type' value painted on your tiles in the TileSet, and that Overlay Textures has a texture in the same slot.\")
+"
+
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_65ccc"]
-texture = ExtResource("26_0r2qc")
+texture = ExtResource("14_hj6yw")
 texture_region_size = Vector2i(100, 100)
 0:0/0 = 0
 <<<<<<< Updated upstream
@@ -6851,7 +6961,7 @@ texture_region_size = Vector2i(100, 100)
 >>>>>>> Stashed changes
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_xo828"]
-texture = ExtResource("26_0r2qc")
+texture = ExtResource("14_hj6yw")
 texture_region_size = Vector2i(100, 100)
 0:0/0 = 0
 1:0/0 = 0
@@ -7265,7 +7375,7 @@ image = SubResource("Image_fmutc")
 >>>>>>>> Stashed changes:scenes/startzone.tscn
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_mm1bc"]
-shader = ExtResource("50_b1uic")
+shader = ExtResource("16_dtnkp")
 shader_parameter/base_teal = Color(1, 0.20080817, 0.32045215, 0.8509804)
 shader_parameter/deep_teal = Color(0.49974394, 0.22696239, 0, 0.92156863)
 =======
@@ -7297,7 +7407,7 @@ shader_parameter/cell_size = Vector2(100, 100)
 shader_parameter/grid_size = Vector2i(31, 3)
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_bs4pw"]
-texture = ExtResource("35_3orm4")
+texture = ExtResource("17_i4u6m")
 texture_region_size = Vector2i(100, 100)
 0:0/0 = 0
 1:0/0 = 0
@@ -8343,7 +8453,7 @@ stream = ExtResource("4_b1uic")
 position = Vector2(-4473, 855)
 
 [node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="." unique_id=770117665]
-stream = ExtResource("5_rfaey")
+stream = ExtResource("7_g2s1d")
 autoplay = true
 parameters/looping = true
 
@@ -8357,7 +8467,7 @@ offset_bottom = 195.0
 bbcode_enabled = true
 text = "[color=green][font_size=50]Checkpoint Saved[/font_size][/color]"
 horizontal_alignment = 1
-script = ExtResource("6_bs4pw")
+script = ExtResource("8_045qh")
 
 [node name="Timer" type="Timer" parent="CanvasLayer/checkpointSaved" unique_id=1530303998]
 
@@ -8380,14 +8490,14 @@ vertical_alignment = 1
 
 [node name="win" type="Area2D" parent="." unique_id=873392877]
 position = Vector2(23514, -460)
-script = ExtResource("45_6byw5")
+script = ExtResource("9_e4db7")
 
 [node name="hitbox" type="CollisionShape2D" parent="win" unique_id=1009273710]
 position = Vector2(29, 40)
 shape = SubResource("RectangleShape2D_mmx0x")
 
 [node name="sprite" type="Sprite2D" parent="win/hitbox" unique_id=389319487]
-texture = ExtResource("46_x3a4s")
+texture = ExtResource("10_m1pml")
 
 [node name="tiles" type="Node2D" parent="." unique_id=1429855659]
 
@@ -8426,16 +8536,7 @@ script = ExtResource("24_10sih")
 [node name="Button" parent="tiles" unique_id=1548169349 instance=ExtResource("25_65ccc")]
 position = Vector2(10506, 4)
 
-[node name="enemies" type="TileMapLayer" parent="." unique_id=476437778]
-tile_map_data = PackedByteArray("AAAJAAoAAgAAAAAAAAAQAAoAAgAAAAAAAAA=")
-tile_set = SubResource("TileSet_4kxuq")
-rendering_quadrant_size = 100
-use_kinematic_bodies = true
-collision_visibility_mode = 1
-physics_quadrant_size = 100
-navigation_visibility_mode = 1
-
-[node name="water" type="TileMapLayer" parent="." unique_id=1388127639]
+[node name="water" type="TileMapLayer" parent="tiles" unique_id=1388127639]
 material = SubResource("ShaderMaterial_mm1bc")
 tile_map_data = PackedByteArray("AAAWAAsAAAABAAAAAAAXAAsAAAABAAAAAAAYAAsAAAABAAAAAAAZAAsAAAABAAAAAAAaAAsAAAABAAAAAAAbAAsAAAABAAAAAAAcAAsAAAABAAAAAAAWAAwAAAABAAAAAAAXAAwAAAABAAAAAAAYAAwAAAABAAAAAAAkAAsAAAAAAAAAAAAkAAwAAAAAAAAAAAAlAAwAAAAAAAAAAAAlAAsAAAAAAAAAAAAmAAsAAAAAAAAAAAAmAAwAAAAAAAAAAAAnAA0AAAAAAAAAAAAnAAwAAAAAAAAAAAAnAAsAAAAAAAAAAAAoAAsAAAAAAAAAAAAoAAwAAAAAAAAAAAAoAA0AAAAAAAAAAAArAA0AAAAAAAAAAAAqAA0AAAAAAAAAAAApAA0AAAAAAAAAAAApAAsAAAAAAAAAAAAqAAsAAAAAAAAAAAAqAAwAAAAAAAAAAAArAAwAAAAAAAAAAAAsAAwAAAAAAAAAAAAtAAwAAAAAAAAAAAAuAAwAAAAAAAAAAAApAAwAAAAAAAAAAAAvAAwAAAAAAAAAAAAuAAsAAAAAAAAAAAAtAAsAAAAAAAAAAAAsAAsAAAAAAAAAAAArAAsAAAAAAAAAAAAvAAsAAAAAAAAAAAAwAAsAAAAAAAAAAAAxAAsAAAAAAAAAAAA0AAsAAAAAAAAAAAAzAAsAAAAAAAAAAAAyAAsAAAAAAAAAAAA=")
 tile_set = SubResource("TileSet_mti6b")

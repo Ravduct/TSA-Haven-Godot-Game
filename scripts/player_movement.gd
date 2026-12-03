@@ -1,7 +1,7 @@
-extends CharacterBody2D
-
+extends CharacterBody2D 
+	
 @export var speed = 100
-@export var sprint = 200
+@export var sprint = 150
 @export var air_speed = 10
 @export var current_speed = speed
 @export var speed_modifier = 0
@@ -19,7 +19,6 @@ extends CharacterBody2D
 @export var side_friction = 1
 @export var current_friction = friction
 @export var friction_modifier = 0
-
 signal health_changed(new_health: float)
 @export var health : float = 100.0:
 	set(value):
@@ -72,7 +71,6 @@ enum PlayerState {
 
 func on_state_change(s):
 	s = PlayerState.find_key(s)
-	print(s)
 
 func evaulateState():
 	var last = state
@@ -192,6 +190,9 @@ func _physics_process(delta: float):
 		
 	velocity.y *= side_friction
 	
+	if stuck_to_ceiling:
+		velocity.y -= 20
+	
 	var last_v = velocity
 	move_and_slide()
 	
@@ -205,11 +206,11 @@ func _physics_process(delta: float):
 	gravity_modifier = 0
 	side_friction = 1
 	
+	var hori = false
 	for i in get_slide_collision_count():
 		var collision = get_slide_collision(i)
 		var collider = collision.get_collider()
 		var normal = collision.get_normal()
-		var hori = false
 		
 		if collision:
 			if normal.dot(Vector2.UP) > 0:
@@ -218,21 +219,32 @@ func _physics_process(delta: float):
 				on_ceiling = true
 			else:
 				hori = true
-		if collider is TileMapLayer:
+		
+		if collider.is_in_group("physics_slime"):
+			collider.apply_central_force(-normal * 500)
+		
+		if collider.is_in_group("boing_slime"):
+			var bounce = 0.1 if Input.is_action_pressed("down") else 0.65
+			if hori:
+				if abs(last_v.x) > 100: velocity.x = -last_v.x * bounce
+			else:
+				if abs(last_v.y) > 100: velocity.y = -last_v.y * bounce
+		
+		if collider is TileMapLayer && collider.name == "terrain":
 			var tile = get_tile_type(collider, collision.get_position() - normal * 2)
 			match tile:
 				"bouncy":
 					tile_type = TileType.BOUNCY 
 					var bounce = 0.1 if Input.is_action_pressed("down") else 0.3
 					if hori:
-						velocity.x = -last_v.x * bounce
+						if abs(last_v.x) > 100: velocity.x = -last_v.x * bounce
 					else:
 						if abs(last_v.y) > 100: velocity.y = -last_v.y * bounce
 				"extrabouncy":
 					tile_type = TileType.EXTRABOUNCY
 					var bounce = 0.1 if Input.is_action_pressed("down") else 0.65
 					if hori:
-						velocity.x = -last_v.x * bounce
+						if abs(last_v.x) > 100: velocity.x = -last_v.x * bounce
 					else:
 						if abs(last_v.y) > 100: velocity.y = -last_v.y * bounce
 				"ice":
@@ -246,6 +258,7 @@ func _physics_process(delta: float):
 					if !on_floor: 
 						if on_ceiling:
 							stuck_to_ceiling = true
+							friction_modifier = -0.1
 						if hori:
 							side_friction = 0.5
 				"hurt":
@@ -253,6 +266,11 @@ func _physics_process(delta: float):
 					friction_modifier = -0.5
 				_:
 					tile_type = TileType.NONE
-
+	
+	for body in $hurtbox.get_overlapping_bodies():
+		if body.is_in_group("hurt_slime"):
+			side_friction = 0.55
+			friction_modifier = -0.2
+	
 	evaluateTileType()
 	evaulateState()
