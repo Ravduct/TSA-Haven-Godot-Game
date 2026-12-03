@@ -15,8 +15,6 @@ var zoneShapes: Array[CollisionShape2D] = []
 var zoomFrom: float = 1.0
 var zoomTo: float = 1.0
 var zoomProgress: float = 1.0
-var baseZoom: float = 1.0
-var extraZoom: float = 1.0
 var bounds: Rect2 = Rect2()
 var hasBounds: bool = false
 
@@ -28,7 +26,6 @@ func _ready():
 	zoom = Vector2(normalZoom, normalZoom)
 	zoomFrom = normalZoom
 	zoomTo = normalZoom
-	baseZoom = normalZoom
 	if target != null:
 		global_position = target.global_position
 	call_deferred("setup")
@@ -133,12 +130,11 @@ func updatePosition() -> void:
 func _process(delta):
 	var z := maxf(targetZoom(), minAllowedZoom())
 	if not is_equal_approx(z, zoomTo):
-		zoomFrom = baseZoom
+		zoomFrom = zoom.x
 		zoomTo = z
 		zoomProgress = 0.0
 	if zoomProgress < 1.0:
 		zoomProgress = minf(zoomProgress + delta / maxf(zoomTime, 0.01), 1.0)
-		baseZoom = lerpf(zoomFrom, zoomTo, easeInOut(zoomProgress))
-	var finalZoom := baseZoom * extraZoom
-	zoom = Vector2(finalZoom, finalZoom)
+		var value := lerpf(zoomFrom, zoomTo, easeInOut(zoomProgress))
+		zoom = Vector2(value, value)
 	updatePosition()

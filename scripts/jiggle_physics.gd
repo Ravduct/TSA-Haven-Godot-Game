@@ -70,7 +70,7 @@ extends Sprite2D
 
 const JIGGLE_TILES := {
 	"bouncy": 1.0,
-	"extrabouncy": 1.3,
+	"extrabouncy": 1.0,
 	"sticky": 0.35,
 }
 
@@ -515,7 +515,7 @@ func makeLoop(s: AudioStream) -> AudioStream:
 			var channels: int = 2 if w.stereo else 1
 			w.loop_mode = AudioStreamWAV.LOOP_FORWARD
 			w.loop_begin = 0
-			w.loop_end = w.data.size() / round((bytes * channels))
+			w.loop_end = w.data.size() / (bytes * channels)
 	return c
 
 func soundList(action: String, tileType: String) -> Array:
