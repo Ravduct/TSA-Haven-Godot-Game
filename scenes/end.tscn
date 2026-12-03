@@ -3,6 +3,7 @@
 [ext_resource type="Texture2D" uid="uid://cw5ohyghum6y4" path="res://image assets/end1.png" id="1_mwn6m"]
 [ext_resource type="Script" uid="uid://brgjtt24ocffc" path="res://scripts/end.gd" id="1_p7m4f"]
 [ext_resource type="AudioStream" uid="uid://cpn5egpje0l18" path="res://music/bus.mp3" id="3_bvfni"]
+[ext_resource type="Script" uid="uid://dqeators6lse5" path="res://scripts/outro_skip.gd" id="4_bvfni"]
 
 [node name="end" type="Node2D" unique_id=824481200]
 script = ExtResource("1_p7m4f")
@@ -56,3 +57,4 @@ offset_top = 573.0
 offset_right = 90.0
 offset_bottom = 648.0
 text = "skip"
+script = ExtResource("4_bvfni")
