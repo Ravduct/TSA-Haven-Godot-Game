@@ -1,367 +1,183 @@
 extends Node2D
 
-# ========================================
-# DEBUG SETTINGS
-# ========================================
+# --------------------------------------------------
+# TIMING & BEAT SYNC
+# --------------------------------------------------
 
-@export_group("Debug Settings")
-@export var test_credits_only: bool = false
-@export var play_music_in_test: bool = false
+@export var beatdrop_time: float = 1
+@export var transition_lead_time: float = 3.3
 
-# ========================================
-# MUSIC AND TIMING
-# ========================================
-
-@export_group("Music and Timing")
-@export var beatdrop_time: float = 22.0
-@export var fade_to_black_time: float = 1.0
+@export var fade_to_black_time: float = 3
 @export var darkness_duration: float = 0.5
-@export var reveal_duration: float = 0.2
-@export var music_sync_offset: float = 0.0
+@export var reveal_duration: float = 0.3
 
-# ========================================
-# ROCKET ANIMATION
-# ========================================
-
-@export_group("Rocket Animation")
 @export var rocket_duration: float = 8.0
+@export var credits_scroll_speed: float = 60.0
+@export var credits_start_delay: float = 0.2
 
-@export var rocket_start: Vector2 = Vector2(100, 500)
-@export var rocket_end: Vector2 = Vector2(900, 150)
+# --------------------------------------------------
+# PARALLAX SPEEDS
+# --------------------------------------------------
 
-@export var rocket_start_scale: Vector2 = Vector2(1, 1)
-@export var rocket_end_scale: Vector2 = Vector2(0.2, 0.2)
+@export var far_speed: float = 120
+@export var middle_speed: float = 240
+@export var front_speed: float = 500
 
-@export var rocket_start_rotation: float = 0.0
-@export var rocket_end_rotation: float = 0.0
-
-# ========================================
-# PLANET ANIMATION
-# ========================================
-
-@export_group("Planet Animation")
-@export var planet_start_scale: Vector2 = Vector2(1, 1)
-@export var planet_end_scale: Vector2 = Vector2(1.2, 1.2)
-
-# ========================================
-# PARALLAX NODES
-# ========================================
-
-@export_group("Parallax Nodes")
-@export var far_layer: ParallaxLayer
-@export var middle_layer: ParallaxLayer
-@export var front_layer: ParallaxLayer
-
-# ========================================
-# PARALLAX ANIMATION
-# ========================================
-
-@export_group("Parallax Animation")
-@export var camera_start: Vector2 = Vector2(0, 0)
-@export var camera_speed: Vector2 = Vector2(100, 0)
-
-@export var far_layer_speed: float = 0.5
-@export var middle_layer_speed: float = 2.0
-@export var front_layer_speed: float = 4.0
-
-# ========================================
-# CREDITS ANIMATION
-# ========================================
-
-@export_group("Credits Animation")
-@export var credits_speed: float = 60.0
-@export var credits_delay: float = 1.0
-@export var credits_extra_space: float = 50.0
-
-# ========================================
-# NODE REFERENCES
-# ========================================
+# --------------------------------------------------
+# NODES
+# --------------------------------------------------
 
 @onready var music: AudioStreamPlayer = $AudioStreamPlayer
 
 @onready var intro: Node2D = $Intro
-@onready var rocket: Sprite2D = $Intro/Rocket
-@onready var planet: Sprite2D = $Intro/Planet
+@onready var rocket: Node2D = $Intro/Rocket
+@onready var planet: Node2D = $Intro/Planet
 
 @onready var credits_part: Node2D = $CreditsPart
+@onready var bg_node: CanvasLayer = $CreditsPart/BG
+@onready var parallax: Parallax2D = $CreditsPart/Parallax2D
+
+@onready var far_sprite: Sprite2D = $CreditsPart/Parallax2D/back
+@onready var middle_sprite: Sprite2D = $CreditsPart/Parallax2D/mid
+@onready var front_sprite: Sprite2D = $CreditsPart/Parallax2D/front
+
 @onready var camera: Camera2D = $CreditsPart/Camera2D
+@onready var credits_label: RichTextLabel = $CreditsPart/CanvasLayer/RichTextLabel
 
-@onready var parallax: ParallaxBackground = $CreditsPart/ParallaxBackground
+@onready var fade_rect: ColorRect = $CanvasLayer2/ColorRect
 
-@onready var credits_ui: CanvasLayer = $CreditsPart/CanvasLayer
-@onready var credits: RichTextLabel = $CreditsPart/CanvasLayer/RichTextLabel
+# --------------------------------------------------
+# STATE
+# --------------------------------------------------
 
-@onready var fade: ColorRect = $CanvasLayer2/ColorRect
+var intro_started := false
+var landscape_active := false
+var credits_started := false
+var credits_finished := false
 
-# ========================================
-# INTERNAL VARIABLES
-# ========================================
+var music_time := 0.0
+var credits_delay_timer := 0.0
 
-var landscape_active: bool = false
-var fade_started: bool = false
-var sequence_switched: bool = false
+var rocket_start_position: Vector2
+var rocket_end_position: Vector2
 
-var song_time: float = 0.0
-var fade_tween: Tween
-
-# ========================================
-# INITIAL SETUP
-# ========================================
+# --------------------------------------------------
+# READY
+# --------------------------------------------------
 
 func _ready() -> void:
-	intro.show()
+	intro.visible = true
+	credits_part.visible = false
+	if bg_node:
+		bg_node.visible = false
 
-	credits_part.hide()
-	parallax.hide()
-	credits_ui.hide()
+	parallax.autoscroll = Vector2.ZERO
+	camera.position_smoothing_enabled = false
 
-	camera.enabled = false
+	# Ensure fade rect starts completely transparent
+	fade_rect.modulate.a = 0.0
 
-	fade.show()
-	fade.modulate.a = 0.0
-	fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	rocket_start_position = rocket.position
+	rocket_end_position = rocket_start_position + Vector2(0, -500)
 
-	rocket.position = rocket_start
-	rocket.scale = rocket_start_scale
-	rocket.rotation_degrees = rocket_start_rotation
+	credits_label.visible = false
 
-	planet.scale = planet_start_scale
-
-	setup_parallax()
-
-	camera.position = camera_start
-
-	credits.fit_content = true
-	credits.scroll_active = false
-	credits.hide()
-
-	music.stop()
-
-	if test_credits_only:
-		fade_started = true
-		sequence_switched = true
-
-		if play_music_in_test:
-			music.play()
-
-		reveal_landscape()
-
-	else:
-		music.play()
-		animate_rocket()
+	music.play()
+	intro_started = true
 
 
-# ========================================
-# SETUP PARALLAX
-# ========================================
-
-func setup_parallax() -> void:
-	if far_layer != null:
-		far_layer.motion_scale = Vector2(far_layer_speed, 0)
-	else:
-		push_warning("Far Layer is not assigned.")
-
-	if middle_layer != null:
-		middle_layer.motion_scale = Vector2(middle_layer_speed, 0)
-	else:
-		push_warning("Middle Layer is not assigned.")
-
-	if front_layer != null:
-		front_layer.motion_scale = Vector2(front_layer_speed, 0)
-	else:
-		push_warning("Front Layer is not assigned.")
-
-
-# ========================================
-# UPDATE EVERY FRAME
-# ========================================
+# --------------------------------------------------
+# PROCESS
+# --------------------------------------------------
 
 func _process(delta: float) -> void:
-
-	# Move the landscape continuously
-	if landscape_active:
-		camera.position += camera_speed * delta
-
-	# Skip intro logic during test mode
-	if test_credits_only:
-		return
-
-	# Stop checking transitions after switching
-	if sequence_switched:
-		return
-
-	# Synchronize with the music
 	if music.playing:
-		var current_time: float = (
-			music.get_playback_position()
-			+ AudioServer.get_time_since_last_mix()
-			- AudioServer.get_output_latency()
-			+ music_sync_offset
-		)
+		music_time = music.get_playback_position()
 
-		song_time = maxf(song_time, current_time)
+	if intro_started and music_time < rocket_duration:
+		update_rocket(delta)
 
-	else:
-		song_time += delta
+	if music_time >= (beatdrop_time - transition_lead_time) and not landscape_active:
+		start_landscape_transition()
 
-	# Calculate when the fade should begin
-	var fade_start_time: float = maxf(
-		0.0,
-		beatdrop_time
-		- darkness_duration
-		- fade_to_black_time
+	if landscape_active:
+		update_parallax(delta)
+
+	if credits_started and not credits_finished:
+		update_credits(delta)
+
+
+# --------------------------------------------------
+# ROCKET INTRO
+# --------------------------------------------------
+
+func update_rocket(delta: float) -> void:
+	var progress: float = clampf(music_time / rocket_duration, 0.0, 1.0)
+	rocket.position = rocket_start_position.lerp(rocket_end_position, progress)
+
+
+# --------------------------------------------------
+# LANDSCAPE TRANSITION & FADE
+# --------------------------------------------------
+
+func start_landscape_transition() -> void:
+	landscape_active = true 
+
+	var tween := create_tween()
+	
+	# 1. Fade to black using modulate.a
+	tween.tween_property(fade_rect, "modulate:a", 1.0, fade_to_black_time)
+	
+	# 2. Swap scenes and position the credits label at the very bottom while screen is black
+	tween.tween_callback(func():
+		intro.visible = false
+		credits_part.visible = true
+		parallax.autoscroll = Vector2.ZERO
+		if bg_node:
+			bg_node.visible = true
+			
+		var viewport_height = get_viewport_rect().size.y
+		credits_label.position.y = viewport_height
+		credits_label.visible = true
 	)
-
-	if not fade_started and song_time >= fade_start_time:
-		fade_started = true
-		fade_to_black()
-
-	if song_time >= beatdrop_time:
-		sequence_switched = true
-		reveal_landscape()
-
-
-# ========================================
-# ROCKET ANIMATION
-# ========================================
-
-func animate_rocket() -> void:
-	var tween: Tween = create_tween()
-
-	tween.set_parallel(true)
-	tween.set_trans(Tween.TRANS_SINE)
-	tween.set_ease(Tween.EASE_IN_OUT)
-
-	tween.tween_property(
-		rocket,
-		"position",
-		rocket_end,
-		rocket_duration
-	)
-
-	tween.tween_property(
-		rocket,
-		"scale",
-		rocket_end_scale,
-		rocket_duration
-	)
-
-	tween.tween_property(
-		rocket,
-		"rotation_degrees",
-		rocket_end_rotation,
-		rocket_duration
-	)
-
-	tween.tween_property(
-		planet,
-		"scale",
-		planet_end_scale,
-		rocket_duration
-	)
-
-
-# ========================================
-# FADE TO BLACK
-# ========================================
-
-func fade_to_black() -> void:
-
-	if fade_to_black_time <= 0.0:
-		fade.modulate.a = 1.0
-		return
-
-	fade_tween = create_tween()
-
-	fade_tween.tween_property(
-		fade,
-		"modulate:a",
-		1.0,
-		fade_to_black_time
-	)
-
-
-# ========================================
-# REVEAL THE LANDSCAPE
-# ========================================
-
-func reveal_landscape() -> void:
-
-	if fade_tween != null and fade_tween.is_valid():
-		fade_tween.kill()
-
-	intro.hide()
-
-	credits_part.show()
-	parallax.show()
-	credits_ui.show()
-
-	camera.enabled = true
-	camera.make_current()
-
-	landscape_active = true
-
-	# Skip the fade when testing
-	if test_credits_only:
-		fade.modulate.a = 0.0
-
-	else:
-		fade.modulate.a = 1.0
-
-		if reveal_duration > 0.0:
-			var tween: Tween = create_tween()
-
-			tween.tween_property(
-				fade,
-				"modulate:a",
-				0.0,
-				reveal_duration
-			)
-
-			await tween.finished
-
-		else:
-			fade.modulate.a = 0.0
-
-	# Wait before starting credits
-	if credits_delay > 0.0:
-		await get_tree().create_timer(credits_delay).timeout
-
-	roll_credits()
-
-
-# ========================================
-# ROLLING CREDITS
-# ========================================
-
-func roll_credits() -> void:
-
-	var screen_height: float = get_viewport_rect().size.y
-
-	credits.position.y = screen_height + credits_extra_space
-
-	credits.show()
-
-	await get_tree().process_frame
-	await get_tree().process_frame
-
-	var end_position: float = (
-		-credits.size.y - credits_extra_space
-	)
-
-	var distance: float = credits.position.y - end_position
-
-	var duration: float = distance / maxf(credits_speed, 1.0)
-
-	var tween: Tween = create_tween()
-
-	tween.tween_property(
-		credits,
-		"position:y",
-		end_position,
-		duration
-	)
+	
+	tween.tween_interval(darkness_duration)
+	
+	# 3. Fade back in from black to reveal the scrolling landscape and credits
+	tween.tween_property(fade_rect, "modulate:a", 0.0, reveal_duration)
 
 	await tween.finished
 
-	credits.hide()
+	# 4. Start scrolling loops
+	credits_delay_timer = 0.0
+	credits_started = true
+
+
+# --------------------------------------------------
+# INDEPENDENT PARALLAX MOVEMENT
+# --------------------------------------------------
+
+func update_parallax(delta: float) -> void:
+	if far_sprite == null or middle_sprite == null or front_sprite == null:
+		return
+
+	far_sprite.position.x -= far_speed * delta
+	middle_sprite.position.x -= middle_speed * delta
+	front_sprite.position.x -= front_speed * delta
+
+
+# --------------------------------------------------
+# CREDITS SCROLL
+# --------------------------------------------------
+
+func update_credits(delta: float) -> void:
+	if credits_delay_timer < credits_start_delay:
+		credits_delay_timer += delta
+		return
+
+	# Smoothly scroll the credits up from the bottom
+	credits_label.position.y -= credits_scroll_speed * delta
+
+	# Stop once the credits have fully scrolled past the top of the screen
+	if credits_label.position.y + credits_label.size.y < 0:
+		credits_finished = true

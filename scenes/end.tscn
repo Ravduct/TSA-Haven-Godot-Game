@@ -3,7 +3,7 @@
 [ext_resource type="Script" uid="uid://dnqh88pu2roep" path="res://scripts/endcredits.gd" id="1_8hmjt"]
 [ext_resource type="Texture2D" uid="uid://dd41wb6sdpfym" path="res://image assets/endsky.png" id="2_o5lv4"]
 [ext_resource type="Texture2D" uid="uid://bi2dxr2wumna8" path="res://image assets/terrain1.png" id="3_8hmjt"]
-[ext_resource type="AudioStream" uid="uid://cpn5egpje0l18" path="res://music/bus.mp3" id="3_bvfni"]
+[ext_resource type="AudioStream" uid="uid://bxx2seuqgfpud" path="res://music/desert of the aninmate.mp3" id="3_o5lv4"]
 [ext_resource type="Script" uid="uid://dqeators6lse5" path="res://scripts/outro_skip.gd" id="4_bvfni"]
 [ext_resource type="Texture2D" uid="uid://32mmnak460u2" path="res://image assets/terrain2.png" id="4_o5lv4"]
 [ext_resource type="Texture2D" uid="uid://wibq1wb3nhyr" path="res://image assets/1.png" id="5_ee763"]
@@ -11,13 +11,8 @@
 [node name="EndCredis" type="Node2D" unique_id=824481200]
 script = ExtResource("1_8hmjt")
 
-[node name="TextureRect" type="TextureRect" parent="." unique_id=1780584140]
-offset_right = 1156.0
-offset_bottom = 647.0
-texture = ExtResource("2_o5lv4")
-
 [node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="." unique_id=1922808870]
-stream = ExtResource("3_bvfni")
+stream = ExtResource("3_o5lv4")
 
 [node name="Intro" type="Node2D" parent="." unique_id=258469293]
 
@@ -29,23 +24,32 @@ stream = ExtResource("3_bvfni")
 
 [node name="CreditsPart" type="Node2D" parent="." unique_id=634790898]
 
+[node name="BG" type="CanvasLayer" parent="CreditsPart" unique_id=543646399]
+layer = -3
+
+[node name="TextureRect" type="TextureRect" parent="CreditsPart/BG" unique_id=1545465908]
+offset_right = 1156.0
+offset_bottom = 647.0
+texture = ExtResource("2_o5lv4")
+
 [node name="Parallax2D" type="Parallax2D" parent="CreditsPart" unique_id=1101304649]
+scroll_offset = Vector2(-11, -79)
 repeat_size = Vector2(1150, 0)
 repeat_times = 1000
 
-[node name="Sprite2D2" type="Sprite2D" parent="CreditsPart/Parallax2D" unique_id=233556277]
-position = Vector2(581.5, 363.5)
-scale = Vector2(2.2441406, 1.46875)
+[node name="back" type="Sprite2D" parent="CreditsPart/Parallax2D" unique_id=233556277]
+position = Vector2(581.5, 314)
+scale = Vector2(2.2441406, 1.4444444)
 texture = ExtResource("4_o5lv4")
 
-[node name="Sprite2D" type="Sprite2D" parent="CreditsPart/Parallax2D" unique_id=1553427171]
-position = Vector2(567.5, 302.00003)
-scale = Vector2(2.2871094, 2.5763886)
+[node name="mid" type="Sprite2D" parent="CreditsPart/Parallax2D" unique_id=1553427171]
+position = Vector2(567.5, 392.5)
+scale = Vector2(2.2871094, 2.246528)
 texture = ExtResource("3_8hmjt")
 
-[node name="Sprite2D3" type="Sprite2D" parent="CreditsPart/Parallax2D" unique_id=554052093]
-position = Vector2(586, 422)
-scale = Vector2(2.2734375, 2.9375)
+[node name="front" type="Sprite2D" parent="CreditsPart/Parallax2D" unique_id=554052093]
+position = Vector2(586, 428.50003)
+scale = Vector2(2.2734375, 2.628472)
 texture = ExtResource("5_ee763")
 
 [node name="Camera2D" type="Camera2D" parent="CreditsPart" unique_id=998977636]
@@ -55,28 +59,40 @@ position = Vector2(-575, 309)
 
 [node name="RichTextLabel" type="RichTextLabel" parent="CreditsPart/CanvasLayer" unique_id=706878503]
 offset_right = 1164.0
-offset_bottom = 683.0
-text = "Credits:
-Kyle Nham (koyleboy)
-Main Scripter
-Debugger
+offset_bottom = 2609.0
+theme_override_constants/paragraph_separation = 10
+theme_override_font_sizes/normal_font_size = 30
+text = "CORE DEVELOPMENT TEAM
+Kyle Nham (koyleboy):
+Lead Systems Scripter
+Engine Architecture & Bug Resolution
 
-Riyad Zahraoui (dum_nub)
-Designer
-Vfx & Sfx
-Scripter
+Riyad Zahraoui (dum_nub):
+Game & Level Designer
+Visual Effects (VFX) & Audio Design (SFX)
+Gameplay Scripter
 
-Huu Thang Tu (Ravduct)
-Music Producer
-Scripter
+Huu Thang Tu (Ravduct):
+Lead Music Producer & Composer
+Gameplay Scripter & Integration
 
-Made with Godot
+TECHNOLOGY & ENGINES
+Developed with Godot Engine
 
-Made in 24 hours for Hackathon Haven
+Powered by open-source innovation and GDScript.
 
-Improved in  2 weeks for Hack Club Harvest
+SPECIAL EVENTS & JAM RECOGNITIONS
+Hackathon Haven:
 
-Thanks for playing!"
+Built from scratch in 24 hours.
+
+Hack Club Harvest:
+Reworked, improved, and expanded on over 2 weeks.
+
+SPECIAL THANKS
+To all of our playtesters, friends.
+
+Thank you for playing!"
 horizontal_alignment = 1
 
 [node name="back" type="Button" parent="CreditsPart/CanvasLayer" unique_id=321603602]
