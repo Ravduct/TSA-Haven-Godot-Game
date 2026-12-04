@@ -4,7 +4,7 @@ extends Node2D
 # TIMING & BEAT SYNC
 # --------------------------------------------------
 
-@export var beatdrop_time: float = 1
+@export var beatdrop_time: float = 22
 @export var transition_lead_time: float = 3.3
 
 @export var fade_to_black_time: float = 3
