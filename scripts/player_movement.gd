@@ -32,6 +32,7 @@ signal health_changed(new_health: float)
 @export var on_ceiling = false
 @export var stuck_to_ceiling = false
 @export var spawn_position = null
+@onready var respawnNode = get_node("../respawn")
 
 signal TileChanged(tile_type: TileType)
 enum TileType {
@@ -58,8 +59,12 @@ enum PlayerState {
 	DEATH
 }
 
+func respawn():
+	global_position = respawnNode.global_position
+	health = 100
+
 func on_state_change(s):
-	s = PlayerState.find_key(s)
+	if s == PlayerState.DEATH: respawn()
 
 func evaulateState():
 	var last = state
@@ -212,6 +217,7 @@ func _physics_process(delta: float):
 				"hurt":
 					tile_type = TileType.HURT
 					friction_modifier = -0.5
+					health -= 1
 				_:
 					tile_type = TileType.NONE
 	
@@ -219,6 +225,15 @@ func _physics_process(delta: float):
 		if body.is_in_group("hurt_slime"):
 			side_friction = 0.55
 			friction_modifier = -0.2
+			health -= 1
+		if body.is_in_group("hatred_slime"):
+			side_friction = 0.8
+			friction_modifier = -0.07
+			health -= 1
+		if body is TileMapLayer && body.name == "water":
+			side_friction = 0.55
+			friction_modifier = -0.2
+			health -= 1
 	
 	evaluateTileType()
 	evaulateState()
