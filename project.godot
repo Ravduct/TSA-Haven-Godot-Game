@@ -19,7 +19,7 @@ config/icon="res://icon.svg"
 
 AudioManager="*uid://cig34bp51ga14"
 GameState="*uid://d2h7uvl5vsct3"
-Global="*uid://b4wydg7krqjwo"
+Global="*uid://brlg5n84m1eui"
 
 [display]
 
