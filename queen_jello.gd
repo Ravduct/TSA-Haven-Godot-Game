@@ -7,25 +7,40 @@ signal health_changed(current: int, maximum: int)
 signal impact(strength: float)
 
 enum Phase { IDLE_RED, CHASE_ORANGE, JUMP_CYAN, DEFLECT_GREEN, VULNERABLE_PURPLE, STUCK }
-enum AttackState { NONE, WINDUP, LUNGE }
+enum AttackState { NONE, WINDUP, LUNGE, RECOVER }
 
 @export_group("Movement")
 @export var walkSpeed: float = 150.0
-@export var chaseSpeed: float = 350.0 
+@export var chaseSpeed: float = 350.0
 @export var hopSpeed: float = 350.0
 @export var hopHeight: float = 650.0
 @export var hopCount: int = 2
 @export var gravity: float = 1500.0
+@export var maxFallSpeed: float = 1800.0
+@export var stopDistance: float = 90.0
 
 @export_group("Attacking")
 @export var attackCooldown: float = 1.5
 @export var lungeSpeed: float = 700.0
 @export var lungeRange: float = 400.0
 @export var windupTime: float = 0.3
+@export var lungeDuration: float = 0.45
+@export var recoverTime: float = 0.5
+@export var lungeDamage: int = 20
+@export var leadTime: float = 0.25
+@export var knockback: float = 350.0
+@export var slamRadius: float = 170.0
+@export var slamDamage: int = 20
+@export var redAttacks: bool = true
+
+@export_group("Anti Stuck")
+@export var unstickTime: float = 0.6
+@export var obstacleJump: float = 700.0
+@export var climbTriggerHeight: float = 120.0
 
 @export_group("Phase Times")
 @export var redTime: float = 1.5
-@export var orangeTime: float = 3.0 
+@export var orangeTime: float = 3.0
 @export var greenTime: float = 1.2
 @export var purpleTime: float = 2.0
 
@@ -37,8 +52,8 @@ enum AttackState { NONE, WINDUP, LUNGE }
 @export var deathTime: float = 1.2
 
 @export_group("Jelly")
-@export var springStiffness: float = 300.0 
-@export var springDamping: float = 10.0   
+@export var springStiffness: float = 300.0
+@export var springDamping: float = 10.0
 @export var idleBreath: float = 0.025
 @export var walkBob: float = 0.07
 @export var leanAmount: float = 0.0006
@@ -60,11 +75,16 @@ enum AttackState { NONE, WINDUP, LUNGE }
 @export var blinkMin: float = 2.0
 @export var blinkMax: float = 5.0
 @export var lookRange: float = 300.0
-@export var mouthThickness: float = 2.0 
+@export var mouthThickness: float = 2.0
+@export_range(0.0, 1.0) var inkDarken: float = 0.7
+@export var faceInkWidth: float = 1.0
+@export var faceBoilFps: float = 8.0
+@export var faceWobble: float = 1.2
+@export var faceSketchy: bool = true
 
 @export_group("VFX")
 @export var particlesEnabled: bool = true
-@export var shadowEnabled: bool = false 
+@export var shadowEnabled: bool = false
 @export var burstAmount: int = 26
 @export var bubbleCount: int = 10
 
@@ -108,16 +128,20 @@ const FACE_DEFAULT := {
 	"smile": 0.5,
 	"mouthOpen": 0.0,
 	"mouthY": 0.14,
+	"blush": 0.0,
 }
 
 const FACES := {
 	Phase.IDLE_RED: {"browAngle": 0.45, "browAlpha": 1.0, "smile": -0.6, "mouthWidth": 0.14, "eyeRadius": 0.06},
 	Phase.CHASE_ORANGE: {"browAngle": 0.25, "browAlpha": 1.0, "smile": 0.7, "mouthOpen": 0.8, "mouthWidth": 0.24, "eyeRadius": 0.075},
-	Phase.JUMP_CYAN: {"eyeOpen": 0.0, "eyeStyle": 1.0, "smile": 1.0, "mouthOpen": 0.5, "mouthWidth": 0.22},
+	Phase.JUMP_CYAN: {"eyeOpen": 0.0, "eyeStyle": 1.0, "smile": 1.0, "mouthOpen": 0.5, "mouthWidth": 0.22, "blush": 0.6},
 	Phase.DEFLECT_GREEN: {"eyeHeight": 0.35, "browAngle": -0.1, "browAlpha": 0.8, "smile": 0.1, "mouthWidth": 0.12, "eyeRadius": 0.07},
-	Phase.VULNERABLE_PURPLE: {"eyeOpen": 0.0, "eyeStyle": -1.0, "smile": 0.55, "mouthWidth": 0.12},
+	Phase.VULNERABLE_PURPLE: {"eyeOpen": 0.0, "eyeStyle": -1.0, "smile": 0.55, "mouthWidth": 0.12, "blush": 0.9},
 	Phase.STUCK: {"smile": -0.2, "mouthOpen": 0.9, "mouthWidth": 0.08, "eyeRadius": 0.09},
 }
+
+const FACE_ATTACK := {"browAngle": 0.7, "browAlpha": 1.0, "smile": -0.4, "mouthOpen": 1.0, "mouthWidth": 0.26, "eyeRadius": 0.055, "eyeHeight": 0.8, "eyeOpen": 1.0}
+const FACE_RECOVER := {"eyeOpen": 0.2, "eyeStyle": -1.0, "smile": -0.3, "mouthOpen": 0.0, "mouthWidth": 0.12, "browAlpha": 0.0}
 
 const JELLY_SHADER := """
 shader_type canvas_item;
@@ -173,7 +197,10 @@ void fragment() {
 var phase: Phase = Phase.IDLE_RED
 var attackState: AttackState = AttackState.NONE
 var phaseTimer: float = 0.0
-var attackTimer: float = 0.0
+var attackStateTimer: float = 0.0
+var attackCooldownTimer: float = 0.0
+var lungeVelocity: Vector2 = Vector2.ZERO
+var lungeHit: bool = false
 var player: Node2D
 var dead: bool = false
 var health: int = 0
@@ -197,6 +224,7 @@ var arenaShape: CollisionShape2D
 var bodyShape: CollisionShape2D
 var trailEmitter: CPUParticles2D
 var sparkleEmitter: CPUParticles2D
+var visualsBaseX: float = 0.0
 
 var bodyMat: ShaderMaterial
 var textures: Dictionary = {}
@@ -225,6 +253,8 @@ var blinkTimer: float = 3.0
 var blinkAmount: float = 0.0
 var lookDir: Vector2 = Vector2.ZERO
 var faceLag: Vector2 = Vector2.ZERO
+var strokeIndex: int = 0
+var boilSeed: int = 0
 
 var spriteSize: Vector2 = Vector2(100.0, 100.0)
 var lastFloorY: float = 0.0
@@ -232,10 +262,14 @@ var lastFloorY: float = 0.0
 var hopsLeft: int = 0
 var hopWait: float = 0.0
 var hopCrouch: float = 0.0
+var hopSlam: bool = false
 var wasOnFloor: bool = true
 var fallSpeed: float = 0.0
 
-var stuckTimer: float = 0.0
+var jumpCooldown: float = 0.0
+var progressTimer: float = 0.0
+var progressX: float = 0.0
+var unstickCount: int = 0
 
 func _ready() -> void:
 	add_to_group("boss")
@@ -258,6 +292,7 @@ func _ready() -> void:
 	phaseColor = PHASE_COLORS[Phase.IDLE_RED]
 	colorNow = phaseColor
 	lastFloorY = global_position.y + visuals.position.y
+	progressX = global_position.x
 
 	enterPhase(Phase.IDLE_RED, true)
 	health_changed.emit(health, maxHealth)
@@ -289,6 +324,7 @@ func buildVisuals() -> void:
 	var bottom: float = bodySprite.position.y + rect.end.y * bodySprite.scale.y + footOffset
 	visuals.position.y += bottom
 	bodySprite.position.y -= bottom
+	visualsBaseX = visuals.position.x
 
 	var shader := Shader.new()
 	shader.code = JELLY_SHADER
@@ -473,11 +509,26 @@ func makeFace(p: Phase) -> Dictionary:
 		face[key] = overrides[key]
 	return face
 
+func refreshFaceGoal() -> void:
+	faceGoal = makeFace(phase)
+	var extra: Dictionary = {}
+	if attackState == AttackState.WINDUP or attackState == AttackState.LUNGE:
+		extra = FACE_ATTACK
+	elif attackState == AttackState.RECOVER:
+		extra = FACE_RECOVER
+	for key in extra:
+		faceGoal[key] = extra[key]
+
 func enterPhase(p: Phase, instant: bool = false) -> void:
 	phase = p
 	attackState = AttackState.NONE
+	attackStateTimer = 0.0
+	attackCooldownTimer = 0.4
+	hopSlam = false
+	progressTimer = 0.0
+	unstickCount = 0
 	phaseColor = PHASE_COLORS[p]
-	faceGoal = makeFace(p)
+	refreshFaceGoal()
 	if instant:
 		faceNow = faceGoal.duplicate()
 		colorNow = phaseColor
@@ -489,7 +540,7 @@ func enterPhase(p: Phase, instant: bool = false) -> void:
 		Phase.CHASE_ORANGE:
 			phaseTimer = orangeTime
 		Phase.JUMP_CYAN:
-			phaseTimer = INF
+			phaseTimer = 6.0
 			hopsLeft = hopCount
 			hopWait = 0.25
 			hopCrouch = 0.0
@@ -541,26 +592,33 @@ func isInsideArena(pos: Vector2) -> bool:
 		return absf(localPos.x) < halfSize.x and absf(localPos.y) < halfSize.y
 	return true
 
+func hasPlayer() -> bool:
+	return player != null and is_instance_valid(player)
+
 func dirToPlayer() -> float:
-	if player == null or not is_instance_valid(player):
+	if not hasPlayer():
 		return 1.0
 	var d := signf(player.global_position.x - global_position.x)
 	return 1.0 if d == 0.0 else d
 
+func playerVelocity() -> Vector2:
+	if hasPlayer() and player is CharacterBody2D:
+		return (player as CharacterBody2D).velocity
+	return Vector2.ZERO
+
 func _physics_process(delta: float) -> void:
 	if dead:
 		return
-	if player == null or not is_instance_valid(player):
+	if not hasPlayer():
 		player = get_tree().get_first_node_in_group("player") as Node2D
 
 	phaseTimer -= delta
-	attackTimer = maxf(attackTimer - delta, 0.0)
+	attackStateTimer -= delta
+	attackCooldownTimer = maxf(attackCooldownTimer - delta, 0.0)
 	contactTimer = maxf(contactTimer - delta, 0.0)
+	jumpCooldown = maxf(jumpCooldown - delta, 0.0)
 
-	if is_on_floor():
-		velocity.y = 0.0
-	else:
-		velocity.y += gravity * delta
+	velocity.y = minf(velocity.y + gravity * delta, maxFallSpeed)
 
 	if arenaBounds != null and not isInsideArena(global_position):
 		var back := signf(arenaBounds.global_position.x - global_position.x)
@@ -572,18 +630,15 @@ func _physics_process(delta: float) -> void:
 		trackLanding()
 		return
 
-	# Stuck detection for escaping
-	var dist_to_player := absf(player.global_position.x - global_position.x) if player else 9999.0
-	if absf(velocity.x) < 10.0 and phase == Phase.CHASE_ORANGE and dist_to_player < 100.0:
-		stuckTimer += delta
-	else:
-		stuckTimer = 0.0
-
 	match phase:
 		Phase.IDLE_RED:
-			updateIdle(delta)
+			updatePursuit(delta, walkSpeed * 0.8, 800.0, redAttacks)
+			if phaseTimer <= 0.0 and attackState == AttackState.NONE:
+				enterPhase(Phase.CHASE_ORANGE)
 		Phase.CHASE_ORANGE:
-			updateChase(delta)
+			updatePursuit(delta, chaseSpeed, 1500.0, true)
+			if phaseTimer <= 0.0 and attackState == AttackState.NONE:
+				enterPhase(Phase.JUMP_CYAN)
 		Phase.JUMP_CYAN:
 			updateHop(delta)
 		Phase.DEFLECT_GREEN:
@@ -596,63 +651,152 @@ func _physics_process(delta: float) -> void:
 				enterPhase(Phase.IDLE_RED)
 		Phase.STUCK:
 			velocity.x = move_toward(velocity.x, 0.0, 1000.0 * delta)
-			if is_on_floor() and stuckTimer > 1.0:
-				velocity.y = -hopHeight
-				stuckTimer = 0.0
 
 	fallSpeed = velocity.y
 	move_and_slide()
 	trackLanding()
 	applyContact()
 
-func updateIdle(delta: float) -> void:
-	if player != null:
-		var dx := player.global_position.x - global_position.x
-		if absf(dx) > 150.0:
-			velocity.x = move_toward(velocity.x, signf(dx) * walkSpeed * 0.8, 800.0 * delta)
-		else:
-			velocity.x = move_toward(velocity.x, 0.0, 800.0 * delta)
-	if phaseTimer <= 0.0:
-		enterPhase(Phase.CHASE_ORANGE)
+func moveHoriz(dir: float, speed: float, accel: float, delta: float) -> void:
+	if dir != 0.0 and arenaBounds != null and not isInsideArena(global_position + Vector2(dir * 80.0, 0.0)):
+		dir = 0.0
+	velocity.x = move_toward(velocity.x, dir * speed, accel * delta)
 
-func updateChase(delta: float) -> void:
-	if player == null:
-		return
-		
-	var dir := dirToPlayer()
-	var dist := absf(player.global_position.x - global_position.x)
-	
-	# Attack if close enough
-	if dist < lungeRange:
-		if attackState == AttackState.NONE and attackTimer <= 0.0:
-			attackState = AttackState.WINDUP
-			attackTimer = windupTime
-			squash = 0.4
-			squashVel = 0.0
-			velocity.x = 0.0
-		elif attackState == AttackState.WINDUP:
-			velocity.x = 0.0
-			if attackTimer <= 0.0:
-				attackState = AttackState.LUNGE
-				velocity.x = dir * lungeSpeed
-				velocity.y = -200.0
-				attackTimer = 0.5
-		elif attackState == AttackState.LUNGE:
-			velocity.x = dir * lungeSpeed
-			if attackTimer <= 0.0 or not is_on_floor():
+func updatePursuit(delta: float, speed: float, accel: float, allowAttack: bool) -> void:
+	match attackState:
+		AttackState.NONE:
+			var toPlayer := Vector2.ZERO
+			if hasPlayer():
+				toPlayer = player.global_position - global_position
+			var dist := absf(toPlayer.x)
+			var dir := signf(toPlayer.x)
+			if dir == 0.0:
+				dir = 1.0
+
+			if hasPlayer() and allowAttack and attackCooldownTimer <= 0.0 and dist < lungeRange and absf(toPlayer.y) < 300.0 and is_on_floor():
+				startWindup()
+				return
+
+			var want: float = dir if (hasPlayer() and dist > stopDistance) else 0.0
+			moveHoriz(want, speed, accel, delta)
+			handleObstacles(want, toPlayer, delta)
+
+		AttackState.WINDUP:
+			velocity.x = move_toward(velocity.x, 0.0, 2500.0 * delta)
+			if attackStateTimer <= 0.0:
+				startLunge()
+
+		AttackState.LUNGE:
+			velocity.x = lungeVelocity.x
+			if attackStateTimer <= 0.0 or is_on_wall():
+				endLunge()
+
+		AttackState.RECOVER:
+			velocity.x = move_toward(velocity.x, 0.0, 3000.0 * delta)
+			if attackStateTimer <= 0.0:
 				attackState = AttackState.NONE
-				attackTimer = attackCooldown
-	else:
-		# Chase aggressively
-		if arenaBounds != null and not isInsideArena(global_position + Vector2(dir * 150.0, 0.0)):
-			dir *= -1.0
-		velocity.x = move_toward(velocity.x, dir * chaseSpeed, 1500.0 * delta)
+				refreshFaceGoal()
 
-	# Force phase change if time runs out
-	if phaseTimer <= 0.0:
-		enterPhase(Phase.JUMP_CYAN)
+func wallIsPlayer() -> bool:
+	for i in get_slide_collision_count():
+		var collider := get_slide_collision(i).get_collider()
+		if collider is Node and (collider as Node).is_in_group("player"):
+			return true
+	return false
+
+func handleObstacles(want: float, toPlayer: Vector2, delta: float) -> void:
+	if not is_on_floor():
+		progressTimer = 0.0
+		return
+
+	if want != 0.0 and jumpCooldown <= 0.0:
+		if toPlayer.y < -climbTriggerHeight and absf(toPlayer.x) < 340.0:
+			leap(want, obstacleJump)
+			return
+		if is_on_wall() and not wallIsPlayer():
+			leap(want, obstacleJump)
+			return
+
+	if want == 0.0:
+		progressTimer = 0.0
+		progressX = global_position.x
+		return
+
+	progressTimer += delta
+	if absf(global_position.x - progressX) > 24.0:
+		progressTimer = 0.0
+		progressX = global_position.x
+		unstickCount = 0
+	elif progressTimer >= unstickTime:
+		progressTimer = 0.0
+		unstickCount += 1
+		var power: float = obstacleJump * (1.0 + 0.25 * float(mini(unstickCount, 3)))
+		var leapDir: float = want if unstickCount % 3 != 0 else -want
+		leap(leapDir, power)
+
+func leap(dir: float, power: float) -> void:
+	velocity.y = -power
+	velocity.x = dir * hopSpeed
+	jumpCooldown = 0.6
+	progressTimer = 0.0
+	progressX = global_position.x
+	squash = -0.2
+	squashVel = -5.0
+	wobble += wobbleHit
+	burst(feetPos(), phaseColor, 10, Vector2(60.0, 180.0), Vector2(0.0, -1.0), 50.0, 500.0, Vector2(0.4, 0.8), 0.45)
+
+func startWindup() -> void:
+	attackState = AttackState.WINDUP
+	attackStateTimer = windupTime
+	squash = 0.45
+	squashVel = 0.0
+	flash = 0.5
+	refreshFaceGoal()
+	burst(feetPos(), phaseColor, 8, Vector2(40.0, 120.0), Vector2(0.0, -1.0), 70.0, 400.0, Vector2(0.3, 0.6), 0.4)
+
+func startLunge() -> void:
+	var dir := dirToPlayer()
+	var dy: float = 0.0
+	if hasPlayer():
+		var aimX: float = player.global_position.x + playerVelocity().x * leadTime
+		dir = signf(aimX - global_position.x)
+		if dir == 0.0:
+			dir = dirToPlayer()
+		dy = player.global_position.y - global_position.y
+
+	var duration: float = lungeDuration
+	if arenaBounds != null:
+		var reach: float = lungeSpeed * duration
+		while duration > 0.1 and not isInsideArena(global_position + Vector2(dir * reach, 0.0)):
+			duration -= 0.05
+			reach = lungeSpeed * duration
+
+	lungeVelocity = Vector2(dir * lungeSpeed, 0.0)
+	if dy < -100.0:
+		velocity.y = -clampf(sqrt(2.0 * gravity * absf(dy)) * 1.05, 300.0, 900.0)
+	else:
+		velocity.y = -220.0
+
+	attackState = AttackState.LUNGE
+	attackStateTimer = duration
+	lungeHit = false
+	squash = -0.3
+	squashVel = -6.0
+	wobble += wobbleHit
+	refreshFaceGoal()
+	burst(feetPos(), phaseColor, 14, Vector2(80.0, 240.0), Vector2(-dir, -0.3), 40.0, 500.0, Vector2(0.4, 0.9), 0.5)
+
+func endLunge() -> void:
+	attackState = AttackState.RECOVER
+	attackStateTimer = recoverTime
+	attackCooldownTimer = attackCooldown
+	kick(2.0)
+	refreshFaceGoal()
 
 func updateHop(delta: float) -> void:
+	if phaseTimer <= 0.0 and is_on_floor():
+		enterPhase(Phase.DEFLECT_GREEN)
+		return
 	if not is_on_floor():
 		return
 	velocity.x = move_toward(velocity.x, 0.0, 500.0 * delta)
@@ -674,16 +818,31 @@ func updateHop(delta: float) -> void:
 		enterPhase(Phase.DEFLECT_GREEN)
 
 func launchHop() -> void:
-	var dir := dirToPlayer()
-	if arenaBounds != null and not isInsideArena(global_position + Vector2(dir * 250.0, 0.0)):
-		dir *= -1.0
-	velocity.x = dir * hopSpeed
-	velocity.y = -hopHeight
+	var launchSpeed: float = hopHeight
+	var dx: float = 0.0
+	var dy: float = 0.0
+	if hasPlayer():
+		dy = player.global_position.y - global_position.y
+		if dy < -120.0:
+			launchSpeed *= 1.3
+	var airTime: float = 2.0 * launchSpeed / gravity
+
+	var vx: float = dirToPlayer() * hopSpeed
+	if hasPlayer():
+		var targetX: float = player.global_position.x + playerVelocity().x * airTime * 0.5
+		dx = targetX - global_position.x
+		vx = clampf(dx / airTime, -hopSpeed * 1.4, hopSpeed * 1.4)
+	if arenaBounds != null and not isInsideArena(global_position + Vector2(vx * airTime, 0.0)):
+		vx *= 0.35
+
+	velocity = Vector2(vx, -launchSpeed)
 	hopsLeft -= 1
 	hopWait = 0.3
+	hopSlam = true
 	squash = -0.2
 	squashVel = -5.0
 	wobble += wobbleHit
+	burst(feetPos(), phaseColor, 14, Vector2(80.0, 200.0), Vector2(0.0, 1.0), 40.0, 500.0, Vector2(0.4, 0.9), 0.5)
 
 func trackLanding() -> void:
 	var onFloor := is_on_floor()
@@ -691,10 +850,33 @@ func trackLanding() -> void:
 		lastFloorY = global_position.y + visuals.position.y
 	if onFloor and not wasOnFloor and fallSpeed > 120.0:
 		landFx(fallSpeed)
+		if hopSlam:
+			hopSlam = false
+			slamAttack()
 	wasOnFloor = onFloor
+
+func slamAttack() -> void:
+	burst(feetPos(), phaseColor, burstAmount, Vector2(140.0, 380.0), Vector2(0.0, -1.0), 85.0, 700.0, Vector2(0.5, 1.2), 0.6)
+	impact.emit(0.8)
+	if not hasPlayer():
+		return
+	var offset := player.global_position - feetPos()
+	if absf(offset.x) < slamRadius and absf(offset.y) < slamRadius * 1.2:
+		damagePlayer(player, slamDamage)
 
 func feetPos() -> Vector2:
 	return global_position + Vector2(0.0, visuals.position.y)
+
+func damagePlayer(other: Node, amount: int) -> void:
+	if other.has_method("take_damage"):
+		other.take_damage(amount)
+	player_hit.emit(amount)
+	if knockback > 0.0 and other is CharacterBody2D:
+		var body := other as CharacterBody2D
+		var away := signf(body.global_position.x - global_position.x)
+		if away == 0.0:
+			away = 1.0
+		body.velocity = Vector2(away * knockback, -knockback * 0.6)
 
 func applyContact() -> void:
 	if hitbox == null or contactTimer > 0.0:
@@ -704,14 +886,16 @@ func applyContact() -> void:
 		damage = 0
 	elif phase == Phase.DEFLECT_GREEN:
 		damage = deflectDamage
+	if attackState == AttackState.LUNGE:
+		damage = 0 if lungeHit else lungeDamage
 	if damage <= 0:
 		return
 	for other in hitbox.get_overlapping_bodies():
 		if other.is_in_group("player"):
 			contactTimer = contactInterval
-			if other.has_method("take_damage"):
-				other.take_damage(damage)
-			player_hit.emit(damage)
+			if attackState == AttackState.LUNGE:
+				lungeHit = true
+			damagePlayer(other, damage)
 			return
 
 func take_damage(amount: int) -> void:
@@ -736,8 +920,7 @@ func die() -> void:
 	if sparkleEmitter != null:
 		sparkleEmitter.emitting = false
 
-	var center := global_position
-	burst(center, phaseColor, burstAmount * 3, Vector2(120.0, 520.0), Vector2(0.0, -1.0), 180.0, 700.0, Vector2(0.6, 1.6), 1.1)
+	burst(global_position, phaseColor, burstAmount * 3, Vector2(120.0, 520.0), Vector2(0.0, -1.0), 180.0, 700.0, Vector2(0.6, 1.6), 1.1)
 	impact.emit(1.0)
 
 	var tween := create_tween()
@@ -756,8 +939,7 @@ func changeFx() -> void:
 	kick(5.0)
 	wobble += wobbleHit
 	flash = maxf(flash, 0.35)
-	var center := global_position
-	burst(center, phaseColor, burstAmount, Vector2(80.0, 300.0), Vector2(0.0, -1.0), 180.0, 450.0, Vector2(0.5, 1.2), 0.8)
+	burst(global_position, phaseColor, burstAmount, Vector2(80.0, 300.0), Vector2(0.0, -1.0), 180.0, 450.0, Vector2(0.5, 1.2), 0.8)
 
 func landFx(speed: float) -> void:
 	var s: float = clampf(speed / 900.0, 0.2, 1.0)
@@ -769,15 +951,13 @@ func hitFx() -> void:
 	flash = 1.0
 	kick(8.0)
 	wobble += wobbleHit * 2.0
-	var center := global_position
-	burst(center, phaseColor.lerp(Color.WHITE, 0.4), burstAmount, Vector2(160.0, 420.0), Vector2(0.0, -1.0), 180.0, 600.0, Vector2(0.5, 1.3), 0.7)
+	burst(global_position, phaseColor.lerp(Color.WHITE, 0.4), burstAmount, Vector2(160.0, 420.0), Vector2(0.0, -1.0), 180.0, 600.0, Vector2(0.5, 1.3), 0.7)
 	impact.emit(0.5)
 
 func deflectFx() -> void:
 	kick(3.0)
 	flash = maxf(flash, 0.25)
-	var center := global_position
-	burst(center, Color.WHITE, 12, Vector2(200.0, 420.0), Vector2(0.0, -1.0), 180.0, 0.0, Vector2(0.25, 0.5), 0.35)
+	burst(global_position, Color.WHITE, 12, Vector2(200.0, 420.0), Vector2(0.0, -1.0), 180.0, 0.0, Vector2(0.25, 0.5), 0.35)
 
 func burst(pos: Vector2, color: Color, count: int, speed: Vector2, direction: Vector2, spreadDeg: float, gravityY: float, sizeRange: Vector2, life: float) -> void:
 	if not particlesEnabled:
@@ -835,6 +1015,9 @@ func updateJelly(delta: float) -> void:
 	squashVel += ((target - squash) * springStiffness - squashVel * springDamping) * delta
 	squash = clampf(squash + squashVel * delta, -0.6, 0.7)
 	visuals.scale = Vector2(1.0 + squash, 1.0 - squash * 0.9)
+
+	var shake: float = 3.0 if attackState == AttackState.WINDUP else 0.0
+	visuals.position.x = visualsBaseX + randf_range(-1.0, 1.0) * shake
 
 	var leanTarget: float = clampf(velocity.x * leanAmount, -0.35, 0.35)
 	lean = lerpf(lean, leanTarget, 1.0 - exp(-10.0 * delta))
@@ -895,7 +1078,7 @@ func updateFace(delta: float) -> void:
 		blinkAmount = maxf(blinkAmount - delta * 9.0, 0.0)
 
 	var lookTarget := Vector2.ZERO
-	if player != null and is_instance_valid(player):
+	if hasPlayer():
 		var offset := player.global_position - global_position
 		lookTarget = Vector2(clampf(offset.x / lookRange, -1.0, 1.0), clampf(offset.y / lookRange, -1.0, 1.0))
 	lookDir = lookDir.lerp(lookTarget, 1.0 - exp(-8.0 * delta))
@@ -907,7 +1090,7 @@ func updateEmitters() -> void:
 	if trailEmitter != null:
 		trailEmitter.position = Vector2(0.0, visuals.position.y)
 		trailEmitter.color = colorNow
-		trailEmitter.emitting = not dead and phase == Phase.CHASE_ORANGE and absf(velocity.x) > 60.0 and is_on_floor()
+		trailEmitter.emitting = not dead and (phase == Phase.CHASE_ORANGE or attackState == AttackState.LUNGE) and absf(velocity.x) > 60.0 and is_on_floor()
 	if sparkleEmitter != null:
 		sparkleEmitter.color = colorNow.lerp(Color.WHITE, 0.4)
 		sparkleEmitter.position = visuals.position + bodySprite.position + bodySprite.get_rect().get_center() * bodySprite.scale
@@ -920,16 +1103,62 @@ func drawFx() -> void:
 		fxNode.draw_circle(center, radius, Color(colorNow.r, colorNow.g, colorNow.b, aura * 0.16))
 		fxNode.draw_arc(center, radius, 0.0, TAU, 64, Color(colorNow.r, colorNow.g, colorNow.b, aura * 0.65), 3.0, true)
 
+func jitter() -> Vector2:
+	strokeIndex += 1
+	var h: int = ((boilSeed + 1) * 73856093) ^ (strokeIndex * 19349663)
+	h = h & 0x7fffffff
+	var angle: float = float(h % 6283) / 1000.0
+	var mag: float = float((h >> 12) % 1000) / 1000.0
+	return Vector2(cos(angle), sin(angle)) * mag * faceWobble
+
+func drawStroke(points: PackedVector2Array, color: Color, width: float, taper: float, sketchy: bool = true) -> void:
+	if points.size() < 2:
+		return
+	var passes: int = 2 if (faceSketchy and sketchy) else 1
+	for passIndex in range(passes):
+		var c: Color = color if passIndex == 0 else Color(color.r, color.g, color.b, color.a * 0.4)
+		var w: float = width if passIndex == 0 else width * 0.55
+		var scatter: float = 1.0 if passIndex == 0 else 1.7
+		var pts := PackedVector2Array()
+		for p in points:
+			pts.append(p + jitter() * scatter)
+		var n: int = pts.size()
+		for i in n - 1:
+			var t: float = float(i) / float(maxi(n - 2, 1))
+			var k: float = 1.0 - taper * pow(absf(t * 2.0 - 1.0), 2.0)
+			var segWidth: float = maxf(w * k, 1.0)
+			faceNode.draw_line(pts[i], pts[i + 1], c, segWidth, true)
+			faceNode.draw_circle(pts[i], segWidth * 0.5, c)
+		faceNode.draw_circle(pts[n - 1], maxf(w * (1.0 - taper), 1.0) * 0.5, c)
+
+func inkBlob(center: Vector2, rx: float, ry: float, color: Color) -> void:
+	var pts := PackedVector2Array()
+	var n: int = 16
+	for i in n:
+		var a: float = TAU * float(i) / float(n)
+		var wob: float = 1.0 + jitter().x * 0.07
+		pts.append(center + Vector2(cos(a) * rx * wob, sin(a) * ry * wob))
+	faceNode.draw_colored_polygon(pts, color)
+
+func arcPoints(center: Vector2, radius: float, startAngle: float, endAngle: float, steps: int) -> PackedVector2Array:
+	var pts := PackedVector2Array()
+	for i in steps + 1:
+		var a: float = lerpf(startAngle, endAngle, float(i) / float(steps))
+		pts.append(center + Vector2(cos(a), sin(a)) * radius)
+	return pts
+
 func drawFace() -> void:
 	if not faceEnabled or dead:
 		return
+
+	boilSeed = int(Time.get_ticks_msec() * 0.001 * faceBoilFps)
+	strokeIndex = 0
 
 	var rect := bodySprite.get_rect()
 	var center: Vector2 = bodySprite.position + rect.get_center() * bodySprite.scale
 	var fw: float = spriteSize.x * faceWidth
 	var origin: Vector2 = center + Vector2(faceOffset.x * spriteSize.x, faceOffset.y * spriteSize.y) + faceLag
-	
-	var col: Color = colorNow.darkened(0.7) 
+	var ink: Color = colorNow.darkened(inkDarken)
 
 	var eyeSpacing: float = float(faceNow["eyeSpacing"]) * fw
 	var eyeR: float = float(faceNow["eyeRadius"]) * fw
@@ -944,68 +1173,73 @@ func drawFace() -> void:
 	var smile: float = float(faceNow["smile"])
 	var mouthOpen: float = float(faceNow["mouthOpen"])
 	var mouthY: float = origin.y + float(faceNow["mouthY"]) * fw
+	var blush: float = float(faceNow["blush"])
 
-	var lineW: float = maxf(eyeR * 0.45, 2.0)
+	var lineW: float = maxf(eyeR * 0.5, 2.0) * faceInkWidth
 	var blinkScale: float = 1.0 - blinkAmount * 0.92
 
 	for side in [-1.0, 1.0]:
 		var sx: float = float(side)
-		var eyeCenter := Vector2(origin.x + sx * eyeSpacing, eyeY)
+		var sizeVar: float = 1.0 + sx * 0.05
+		var eyeCenter := Vector2(origin.x + sx * eyeSpacing, eyeY + sx * eyeR * 0.12)
+		var r: float = eyeR * sizeVar
+
+		if blush > 0.02:
+			var cheek := eyeCenter + Vector2(sx * r * 0.9, r * 2.5)
+			for k in range(-1, 2):
+				var start := cheek + Vector2(float(k) * r * 0.6, -r * 0.45)
+				var end := start + Vector2(-r * 0.35, r * 0.9)
+				drawStroke(PackedVector2Array([start, end]), Color(1.0, 0.42, 0.52, 0.75 * blush), lineW * 0.6, 0.5, false)
 
 		if eyeOpen > 0.02:
-			var lookShift := lookDir * eyeR * 0.55
-			faceNode.draw_set_transform(eyeCenter + lookShift, 0.0, Vector2(1.0, maxf(eyeHeight * blinkScale, 0.08)))
-			faceNode.draw_circle(Vector2.ZERO, eyeR, Color(col.r, col.g, col.b, col.a * eyeOpen))
-			faceNode.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+			var shifted := eyeCenter + lookDir * r * 0.55
+			var h: float = maxf(eyeHeight * blinkScale, 0.08)
+			if faceSketchy:
+				inkBlob(shifted + Vector2(1.2, 0.8), r, r * h, Color(ink.r, ink.g, ink.b, ink.a * eyeOpen * 0.35))
+			inkBlob(shifted, r, r * h, Color(ink.r, ink.g, ink.b, ink.a * eyeOpen))
+			if h > 0.4:
+				inkBlob(shifted + Vector2(-r * 0.3, -r * 0.35 * h), r * 0.26, r * 0.26 * h, Color(1.0, 1.0, 1.0, 0.9 * eyeOpen))
 
 		var closedAmt: float = 1.0 - eyeOpen
 		if closedAmt > 0.02:
-			var arcR: float = eyeR * 1.25
+			var arcR: float = r * 1.3
 			var happy: float = clampf(eyeStyle, 0.0, 1.0) * closedAmt
 			var sleepy: float = clampf(-eyeStyle, 0.0, 1.0) * closedAmt
 			if happy > 0.02:
-				faceNode.draw_arc(eyeCenter + Vector2(0.0, arcR * 0.4), arcR, PI, TAU, 14, Color(col.r, col.g, col.b, col.a * happy), lineW, true)
+				var happyPts := arcPoints(eyeCenter + Vector2(0.0, arcR * 0.45), arcR, PI * 1.03, TAU * 0.995, 9)
+				drawStroke(happyPts, Color(ink.r, ink.g, ink.b, ink.a * happy), lineW * 1.3, 0.6)
 			if sleepy > 0.02:
-				faceNode.draw_arc(eyeCenter - Vector2(0.0, arcR * 0.4), arcR, 0.0, PI, 14, Color(col.r, col.g, col.b, col.a * sleepy), lineW, true)
+				var sleepyPts := arcPoints(eyeCenter - Vector2(0.0, arcR * 0.45), arcR, 0.03 * PI, PI * 0.97, 9)
+				drawStroke(sleepyPts, Color(ink.r, ink.g, ink.b, ink.a * sleepy), lineW * 1.3, 0.6)
 
 		if browAlpha > 0.02:
-			var browInner := Vector2(origin.x + sx * (eyeSpacing - eyeR * 0.8), eyeY - eyeR * 1.2)
-			var browOuter := Vector2(origin.x + sx * (eyeSpacing + eyeR * 1.0), eyeY - eyeR * 2.0)
-			
-			var mid := (browInner + browOuter) / 2.0
-			var b_len := browInner.distance_to(browOuter)
-			var dir := (browOuter - browInner).normalized()
-			var rotated_dir := dir.rotated(sx * browAngle)
-			
-			var final_inner := mid - rotated_dir * (b_len * 0.5)
-			var final_outer := mid + rotated_dir * (b_len * 0.5)
-			
-			var brow_curve := PackedVector2Array()
-			var steps_brow: int = 6
-			for i in steps_brow + 1:
-				var t: float = float(i) / float(steps_brow)
-				var p := final_inner.lerp(final_outer, t)
-				p.y -= sin(t * PI) * (eyeR * 0.4)
-				brow_curve.append(p)
-				
-			faceNode.draw_polyline(brow_curve, Color(col.r, col.g, col.b, col.a * browAlpha), lineW * 1.8, true)
+			var length: float = r * 1.9
+			var browCenter := Vector2(origin.x + sx * eyeSpacing, browY)
+			var inner := browCenter + Vector2(-sx * length * cos(browAngle), length * sin(browAngle))
+			var outer := browCenter + Vector2(sx * length * cos(browAngle), -length * sin(browAngle))
+			var browPts := PackedVector2Array()
+			for i in 7:
+				var t: float = float(i) / 6.0
+				var p := inner.lerp(outer, t)
+				p.y -= sin(t * PI) * r * 0.35
+				browPts.append(p)
+			drawStroke(browPts, Color(ink.r, ink.g, ink.b, ink.a * browAlpha), lineW * 1.7, 0.7)
 
 	var curveH: float = fw * 0.12
-	var steps: int = 14
+	var steps: int = 12
 	var upper := PackedVector2Array()
 	for i in steps + 1:
 		var t: float = float(i) / float(steps) * 2.0 - 1.0
-		var y_offset = sin(t * PI / 2.0) * smile * curveH
-		upper.append(Vector2(origin.x + t * mouthW, mouthY + y_offset))
+		upper.append(Vector2(origin.x + t * mouthW, mouthY + smile * curveH * (1.0 - t * t)))
 
 	if mouthOpen > 0.03:
-		var poly := PackedVector2Array()
-		for p in upper:
-			poly.append(p)
+		var poly := PackedVector2Array(upper)
 		for i in range(steps, -1, -1):
 			var t: float = float(i) / float(steps) * 2.0 - 1.0
-			var y_offset = sin(t * PI / 2.0) * (smile + mouthOpen * 1.6) * curveH
-			poly.append(Vector2(origin.x + t * mouthW, mouthY + y_offset))
-		faceNode.draw_colored_polygon(poly, Color(col.r, col.g, col.b, col.a * minf(mouthOpen * 1.5, 1.0)))
-	else:
-		faceNode.draw_polyline(upper, col, lineW * mouthThickness, true)
+			poly.append(Vector2(origin.x + t * mouthW, mouthY + (smile + mouthOpen * 1.6) * curveH * (1.0 - t * t)))
+		faceNode.draw_colored_polygon(poly, Color(ink.r, ink.g, ink.b, ink.a * minf(mouthOpen * 1.5, 1.0)))
+		if mouthOpen > 0.5:
+			var tongueY: float = mouthY + (smile + mouthOpen * 1.6) * curveH * 0.8
+			inkBlob(Vector2(origin.x, tongueY), mouthW * 0.4, curveH * mouthOpen * 0.35, Color(1.0, 0.45, 0.55, 0.85))
+
+	drawStroke(upper, ink, lineW * mouthThickness, 0.55)

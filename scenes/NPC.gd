@@ -34,6 +34,7 @@ extends CharacterBody2D
 @export var mountain_boss_trigger: Area2D
 
 var player_in_range: bool = false
+var can_interact: bool = false
 var time_passed: float = 0.0
 var torso_base_y: float = 0.0
 var is_typing: bool = false
@@ -79,6 +80,10 @@ func _ready() -> void:
 	_set_marker_visible(part_2_marker, false)
 	_set_marker_visible(part_3_marker, false)
 	_set_marker_visible(mountain_marker, false)
+	
+	# Prevent immediate trigger on frame 1 when scene loads
+	await get_tree().create_timer(0.2).timeout
+	can_interact = true
 
 func _process(delta: float) -> void:
 	if torso_node:
@@ -165,17 +170,13 @@ func _connect_part_signals() -> void:
 		mountain_boss_trigger.body_entered.connect(_on_mountain_boss_trigger_body_entered)
 
 func _on_ship_part_collected(body: Node2D, part_key: String, part_node: Area2D, marker_node: Node2D) -> void:
-	if body == self:
-		return
-	if body is CharacterBody2D or body.is_in_group("player") or "player" in body.name.to_lower():
+	if _is_player(body):
 		Global.ship_parts_collected[part_key] = true
 		_set_node_active(part_node, false)
 		_set_marker_visible(marker_node, false)
 
 func _on_mountain_boss_trigger_body_entered(body: Node2D) -> void:
-	if body == self:
-		return
-	if (body is CharacterBody2D or body.is_in_group("player") or "player" in body.name.to_lower()) and Global.quest_stage == 5:
+	if _is_player(body) and Global.quest_stage == 5:
 		_set_marker_visible(mountain_marker, false)
 		_set_node_active(mountain_boss_trigger, false)
 		Global.quest_stage = 6
@@ -211,7 +212,6 @@ func _run_translator_effect(target_label: Label) -> void:
 			if prev_char != " ":
 				_play_overlapping_voice_blip()
 		
-		# Build the revealed base text up to index i using safe substr
 		var current_display = ""
 		for j in range(i):
 			if j < total_chars:
@@ -225,7 +225,6 @@ func _run_translator_effect(target_label: Label) -> void:
 					else:
 						current_display += target_c
 					
-		# Append a safe tail of glitch glyphs for the unrevealed portion
 		var remaining = total_chars - i
 		var tail_len = mini(4, remaining)
 		for t in range(tail_len):
@@ -242,6 +241,10 @@ func _run_translator_effect(target_label: Label) -> void:
 		
 	is_typing = false
 	target_label.text = full_target_text
+	
+	await get_tree().create_timer(3.0).timeout
+	if not player_in_range:
+		_hide_chat_bubble()
 
 func _finish_typing_immediately() -> void:
 	is_typing = false
@@ -278,17 +281,20 @@ func _set_marker_visible(marker: Node2D, is_visible: bool) -> void:
 	if marker != null:
 		marker.visible = is_visible
 
+func _is_player(body: Node2D) -> bool:
+	if body == self or body == null:
+		return false
+	return body is CharacterBody2D and body.name.to_lower() == "player"
+
 func _on_interaction_area_body_entered(body: Node2D) -> void:
-	if body == self:
+	if not can_interact:
 		return
-	if body is CharacterBody2D or body.is_in_group("player") or "player" in body.name.to_lower():
+	if _is_player(body):
 		player_in_range = true
 		interact_with_npc()
 
 func _on_interaction_area_body_exited(body: Node2D) -> void:
-	if body == self:
-		return
-	if body is CharacterBody2D or body.is_in_group("player") or "player" in body.name.to_lower():
+	if _is_player(body):
 		player_in_range = false
 		is_typing = false
 		_hide_chat_bubble()

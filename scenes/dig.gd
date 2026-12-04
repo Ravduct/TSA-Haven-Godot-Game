@@ -10,7 +10,7 @@ signal fuel_mined(amount: int)
 @export_group("Rules")
 @export var clicks_to_break: int = 4
 @export var fuel_per_block: int = 10
-@export_range(0.0, 1.0) var fuel_chance: float = 0.45 # Increased to 45%!
+@export_range(0.0, 1.0) var fuel_chance: float = 0.45 
 
 @export_group("Crack Overlays")
 @export var crack_folder: String = "res://image assets/"
@@ -197,15 +197,33 @@ func _break_tile(cell: Vector2i) -> void:
 	# Spawn dust particles
 	_spawn_particles(world_pos, Color(0.5, 0.35, 0.2, 1.0), brown_particles, 15)
 	
-	# Spawn fuel particles
+	# Spawn fuel particles and floating text counter
 	if had_fuel:
 		_spawn_particles(world_pos, Color(0.2, 0.6, 1.0, 1.0), blue_particles, 10)
+		_spawn_floating_text(world_pos, "+%d Fuel" % fuel_per_block, Color(0.2, 0.8, 1.0))
 		
 		# SAVE GLOBAL FUEL HERE
 		Global.fuel += fuel_per_block
 		
 		fuel_mined.emit(fuel_per_block)
 		print("Mined Fuel: +", fuel_per_block, " | Total Fuel: ", Global.fuel)
+
+func _spawn_floating_text(pos: Vector2, text_string: String, color: Color) -> void:
+	var label = Label.new()
+	label.text = text_string
+	label.modulate = color
+	label.z_index = 10
+	label.top_level = true
+	
+	get_tree().current_scene.add_child(label)
+	label.global_position = pos + Vector2(-20, -10)
+	
+	var tween = create_tween().set_parallel(true)
+	tween.tween_property(label, "global_position", label.global_position + Vector2(0, -40), 0.8).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tween.tween_property(label, "modulate:a", 0.0, 0.8).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	
+	await tween.finished
+	label.queue_free()
 
 func _spawn_particles(pos: Vector2, color: Color, tex: Texture2D, amount: int) -> void:
 	var p = CPUParticles2D.new()
