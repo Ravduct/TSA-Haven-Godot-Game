@@ -1,0 +1,48 @@
+[gd_scene format=3 uid="uid://bmebxtc2ba3lt"]
+
+[ext_resource type="Script" uid="uid://drp0k566ucyv1" path="res://queen_jello.gd" id="1_pgd4x"]
+[ext_resource type="Script" uid="uid://d1e25oncv7gim" path="res://gesture_caster.gd" id="2_ohfo3"]
+[ext_resource type="Texture2D" uid="uid://ndlemc451rj3" path="res://image assets/queenslime blank.png" id="2_sf02b"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_4kxuq"]
+size = Vector2(444, 307)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_mti6b"]
+size = Vector2(808, 508)
+
+[node name="Node2D" type="Node2D" unique_id=1726099178]
+
+[node name="QueenJello" type="CharacterBody2D" parent="." unique_id=440055764]
+script = ExtResource("1_pgd4x")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="QueenJello" unique_id=594478225]
+position = Vector2(183, 198.5)
+shape = SubResource("RectangleShape2D_4kxuq")
+
+[node name="BodySprite" type="Sprite2D" parent="QueenJello" unique_id=331943976]
+position = Vector2(189, 194.1546)
+scale = Vector2(1.38, 1.4226803)
+texture = ExtResource("2_sf02b")
+
+[node name="Area2D" type="Area2D" parent="QueenJello" unique_id=2023718595]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="QueenJello/Area2D" unique_id=1194382163]
+position = Vector2(181, 177)
+shape = SubResource("RectangleShape2D_mti6b")
+
+[node name="GestureCaster" type="CanvasLayer" parent="QueenJello" unique_id=39981546 node_paths=PackedStringArray("line")]
+script = ExtResource("2_ohfo3")
+line = NodePath("Line2D")
+
+[node name="Line2D" type="Line2D" parent="QueenJello/GestureCaster" unique_id=1520119234]
+
+[node name="StuckAnchor" type="Marker2D" parent="QueenJello" unique_id=584510473]
+position = Vector2(185, 285)
+
+[node name="FaceLines" type="Line2D" parent="QueenJello" unique_id=1711286504]
+position = Vector2(-2232.5781, 45.899414)
+scale = Vector2(23.62502, 0.87498415)
+points = PackedVector2Array(102.52174, 188.11827)
+width = 4.0
+default_color = Color(0, 0, 0, 1)
+end_cap_mode = 2

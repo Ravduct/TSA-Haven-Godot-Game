@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b5rcvcixr2ah2"
-path="res://.godot/imported/jelly texture.png-9665260fe68849f01d40a4344638d71a.ctex"
+uid="uid://dyqv6cnbtmjlw"
+path="res://.godot/imported/crack3.png-c898dbec01b8bf3113ae694c5593bade.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://image assets/jelly texture.png"
-dest_files=["res://.godot/imported/jelly texture.png-9665260fe68849f01d40a4344638d71a.ctex"]
+source_file="res://image assets/crack3.png"
+dest_files=["res://.godot/imported/crack3.png-c898dbec01b8bf3113ae694c5593bade.ctex"]
 
 [params]
 
