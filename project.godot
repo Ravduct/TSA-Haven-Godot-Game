@@ -25,7 +25,6 @@ Transition="*uid://0hl6qoa1lnki"
 [display]
 
 window/stretch/mode="canvas_items"
-window/stretch/aspect="expand"
 
 [editor_plugins]
 

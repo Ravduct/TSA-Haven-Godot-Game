@@ -96,37 +96,40 @@ offset_right = 1164.0
 offset_bottom = 2609.0
 theme_override_constants/paragraph_separation = 10
 theme_override_font_sizes/normal_font_size = 30
-text = "CORE DEVELOPMENT TEAM
-Kyle Nham (koyleboy):
+bbcode_enabled = true
+text = "[b][font_size=50]CORE DEVELOPMENT TEAM:[/font_size][/b]
+
+[b][font_size=40]Kyle Nham (koyleboy)[/font_size][/b]
 Lead Systems Scripter
 Engine Architecture & Bug Resolution
 
-Riyad Zahraoui (dum_nub):
+[b][font_size=40]Riyad Zahraoui (dum_nub)[/font_size][/b]
 Game & Level Designer
 Visual Effects (VFX) & Audio Design (SFX)
 Gameplay Scripter
 
-Huu Thang Tu (Ravduct):
+[b][font_size=40]Huu Thang Tu (Ravduct)[/font_size][/b]
 Lead Music Producer & Composer
 Gameplay Scripter & Integration
 
-TECHNOLOGY & ENGINES
+[b][font_size=50]TECHNOLOGY & ENGINES[/font_size][/b]
 Developed with Godot Engine
 
 Powered by open-source innovation and GDScript.
 
-SPECIAL EVENTS & JAM RECOGNITIONS
-Hackathon Haven:
+[b][font_size=45]SPECIAL EVENTS & JAM RECOGNITIONS[/font_size][/b]
 
-Built from scratch in 24 hours.
+[b][font_size=35]Haven[/font_size][/b]
+Built from scratch in 24 hours hackathon.
 
-Hack Club Harvest:
+[b][font_size=35]Harvest[/font_size][/b]
 Reworked, improved, and expanded on over 2 weeks.
 
-SPECIAL THANKS
+[b][font_size=50]SPECIAL THANKS[/font_size][/b]
 To all of our playtesters, friends.
+To Hack Club for hosted these Events
 
-Thank you for playing!"
+[i][font_size=35]Thank you for playing!"
 horizontal_alignment = 1
 
 [node name="skip_button" type="Button" parent="CreditsPart/CanvasLayer" unique_id=495292028]

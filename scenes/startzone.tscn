@@ -1639,9 +1639,9 @@ bus = &"SFX"
 
 [node name="wall" type="TextureRect" parent="." unique_id=2082762597]
 material = SubResource("ShaderMaterial_7olc6")
-offset_left = 15611.0
+offset_left = 23051.0
 offset_top = -948.0
-offset_right = 23509.0
+offset_right = 30949.0
 offset_bottom = 2282.0
 texture = ExtResource("35_8m6d0")
 stretch_mode = 1

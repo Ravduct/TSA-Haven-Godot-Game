@@ -122,7 +122,7 @@ color_ramp = SubResource("Gradient_gjjcl")
 [node name="jelly planet2" type="Sprite2D" parent="." unique_id=1451382180]
 texture_repeat = 2
 material = SubResource("ShaderMaterial_mti6b")
-position = Vector2(579.5288, 323.94052)
+position = Vector2(579.5288, 387.94055)
 rotation = 0.5663194
 scale = Vector2(0.23549195, 0.41751546)
 texture = ExtResource("6_prb5i")
@@ -132,7 +132,7 @@ region_rect = Rect2(0, 0, 1269, 719)
 [node name="jelly planet" type="Sprite2D" parent="." unique_id=1328353640]
 texture_repeat = 2
 material = SubResource("ShaderMaterial_kait0")
-position = Vector2(579.5288, 323.94052)
+position = Vector2(579.5288, 384.9405)
 rotation = 0.5663194
 scale = Vector2(0.18637924, 0.3304411)
 texture = ExtResource("2_gjjcl")
@@ -143,9 +143,9 @@ region_rect = Rect2(0, 0, 1269, 719)
 texture_repeat = 2
 material = SubResource("ShaderMaterial_6pj40")
 offset_left = 450.0
-offset_top = 198.0
+offset_top = 259.0
 offset_right = 579.0
-offset_bottom = 325.5
+offset_bottom = 386.5
 scale = Vector2(2, 2)
 size_flags_stretch_ratio = 0.0
 icon = ExtResource("6_uui5l")
@@ -157,9 +157,13 @@ expand_icon = true
 script = ExtResource("8_6pj40")
 
 [node name="RichTextLabel" type="RichTextLabel" parent="." unique_id=101797251]
-offset_right = 378.0
-offset_bottom = 200.0
-text = "harvest game"
+offset_left = 326.0
+offset_top = 114.0
+offset_right = 834.0
+offset_bottom = 220.0
+bbcode_enabled = true
+text = "[center][b][font_size=60]JELLY JOURNEY[/font_size][/b]
+Game made for Haven and Harvest[/center]"
 fit_content = true
 
 [node name="Credits" type="Node2D" parent="." unique_id=635934664]
