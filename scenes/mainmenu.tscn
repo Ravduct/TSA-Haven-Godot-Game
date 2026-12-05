@@ -5,13 +5,9 @@
 [ext_resource type="Texture2D" uid="uid://gjrqn0h5stmd" path="res://image assets/jelly planet better.png" id="2_gjjcl"]
 [ext_resource type="Texture2D" uid="uid://cqm2kvhaverhr" path="res://image assets/space bg EVEN BETTER.png" id="3_6pj40"]
 [ext_resource type="Script" uid="uid://ct44nowtflopa" path="res://scripts/more_bg_rotation.gd" id="3_kait0"]
-[ext_resource type="Texture2D" uid="uid://b4lwj0hcwkwvy" path="res://image assets/settings.png" id="5_4hago"]
 [ext_resource type="Shader" uid="uid://cjpxjfloo6u3y" path="res://shaders/planet glow.gdshader" id="5_fsdjo"]
-[ext_resource type="Script" uid="uid://cs6c358iiq2ou" path="res://scripts/settings_in.gd" id="5_gjjcl"]
-[ext_resource type="Texture2D" uid="uid://df2a0gm1xymeb" path="res://image assets/CREDITS.png" id="6_gjjcl"]
 [ext_resource type="Texture2D" uid="uid://b15ru8k0gytqt" path="res://image assets/outer jelly planet.png" id="6_prb5i"]
 [ext_resource type="Texture2D" uid="uid://cub4by34skgs3" path="res://image assets/PLAYBUTTON.png" id="6_uui5l"]
-[ext_resource type="Script" uid="uid://bqupbmcf45v33" path="res://scripts/credits.gd" id="7_wf3n4"]
 [ext_resource type="Script" uid="uid://c6yiovgjaqykt" path="res://scripts/play.gd" id="8_6pj40"]
 [ext_resource type="Script" uid="uid://f8vfmpa3uhga" path="res://scripts/back_button.gd" id="10_4hago"]
 [ext_resource type="Script" uid="uid://cu4yvmr8d2hwq" path="res://scripts/sfx_volume.gd" id="13_gjjcl"]
@@ -142,32 +138,6 @@ scale = Vector2(0.18637924, 0.3304411)
 texture = ExtResource("2_gjjcl")
 region_enabled = true
 region_rect = Rect2(0, 0, 1269, 719)
-
-[node name="settings" type="Button" parent="." unique_id=1180905257]
-offset_left = 752.0
-offset_top = 225.0
-offset_right = 979.0
-offset_bottom = 452.0
-icon = ExtResource("5_4hago")
-flat = true
-autowrap_mode = 3
-autowrap_trim_flags = 0
-clip_text = true
-expand_icon = true
-script = ExtResource("5_gjjcl")
-
-[node name="credits" type="Button" parent="." unique_id=535208277]
-offset_left = 172.0
-offset_top = 225.0
-offset_right = 399.0
-offset_bottom = 452.0
-icon = ExtResource("6_gjjcl")
-flat = true
-autowrap_mode = 3
-autowrap_trim_flags = 0
-clip_text = true
-expand_icon = true
-script = ExtResource("7_wf3n4")
 
 [node name="play" type="Button" parent="." unique_id=1865689507]
 texture_repeat = 2

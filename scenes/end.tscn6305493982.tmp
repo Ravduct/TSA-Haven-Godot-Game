@@ -1,0 +1,146 @@
+[gd_scene format=3 uid="uid://bhbs1p05mot41"]
+
+[ext_resource type="Script" uid="uid://dnqh88pu2roep" path="res://scripts/endcredits.gd" id="1_8hmjt"]
+[ext_resource type="Texture2D" uid="uid://dd41wb6sdpfym" path="res://image assets/endsky.png" id="2_o5lv4"]
+[ext_resource type="Texture2D" uid="uid://bi2dxr2wumna8" path="res://image assets/terrain1.png" id="3_8hmjt"]
+[ext_resource type="AudioStream" uid="uid://bxx2seuqgfpud" path="res://music/desert of the aninmate.mp3" id="3_o5lv4"]
+[ext_resource type="Texture2D" uid="uid://cr170c4n0lrnr" path="res://image assets/the_black_desert_planet.png" id="3_ovs12"]
+[ext_resource type="Script" uid="uid://dqeators6lse5" path="res://scripts/outro_skip.gd" id="4_bvfni"]
+[ext_resource type="Texture2D" uid="uid://32mmnak460u2" path="res://image assets/terrain2.png" id="4_o5lv4"]
+[ext_resource type="Texture2D" uid="uid://bc043ka0qyq50" path="res://image assets/ship whole.png" id="4_oc5t2"]
+[ext_resource type="Texture2D" uid="uid://wibq1wb3nhyr" path="res://image assets/1.png" id="5_ee763"]
+[ext_resource type="Texture2D" uid="uid://335jvy2icfcr" path="res://image assets/green outro planet.png" id="5_njoby"]
+
+[node name="EndCredis" type="Node2D" unique_id=824481200]
+script = ExtResource("1_8hmjt")
+beatdrop_time = null
+transition_lead_time = null
+fade_to_black_time = null
+darkness_duration = null
+reveal_duration = null
+rocket_duration = null
+credits_scroll_speed = null
+credits_start_delay = null
+far_speed = null
+middle_speed = null
+front_speed = null
+rocket_movement = null
+rocket_target_scale = null
+rocket_target_rotation = null
+
+[node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="." unique_id=1922808870]
+stream = ExtResource("3_o5lv4")
+
+[node name="Intro" type="Node2D" parent="." unique_id=258469293]
+
+[node name="background" type="ColorRect" parent="Intro" unique_id=706910387]
+offset_left = -1151.0
+offset_top = -17.0
+offset_right = 4.0
+offset_bottom = 642.0
+color = Color(0, 0, 0, 1)
+
+[node name="SpaceBG" type="Sprite2D" parent="Intro" unique_id=250972674]
+
+[node name="Planet" type="Sprite2D" parent="Intro" unique_id=1878205250]
+position = Vector2(-166, 144)
+scale = Vector2(0.75, 0.75)
+texture = ExtResource("3_ovs12")
+
+[node name="Rocket" type="Sprite2D" parent="Intro" unique_id=1302623696]
+position = Vector2(-989, 468)
+scale = Vector2(0.25, 0.25)
+texture = ExtResource("4_oc5t2")
+
+[node name="planet from" type="Sprite2D" parent="Intro" unique_id=489654169]
+position = Vector2(-946, 448)
+texture = ExtResource("5_njoby")
+
+[node name="CreditsPart" type="Node2D" parent="." unique_id=634790898]
+
+[node name="BG" type="CanvasLayer" parent="CreditsPart" unique_id=543646399]
+layer = -3
+
+[node name="TextureRect" type="TextureRect" parent="CreditsPart/BG" unique_id=1545465908]
+offset_right = 1156.0
+offset_bottom = 647.0
+texture = ExtResource("2_o5lv4")
+
+[node name="Parallax2D" type="Parallax2D" parent="CreditsPart" unique_id=1101304649]
+scroll_offset = Vector2(-11, -79)
+repeat_size = Vector2(1150, 0)
+repeat_times = 1000
+
+[node name="back" type="Sprite2D" parent="CreditsPart/Parallax2D" unique_id=233556277]
+position = Vector2(581.5, 314)
+scale = Vector2(2.2441406, 1.4444444)
+texture = ExtResource("4_o5lv4")
+
+[node name="mid" type="Sprite2D" parent="CreditsPart/Parallax2D" unique_id=1553427171]
+position = Vector2(567.5, 392.5)
+scale = Vector2(2.2871094, 2.246528)
+texture = ExtResource("3_8hmjt")
+
+[node name="front" type="Sprite2D" parent="CreditsPart/Parallax2D" unique_id=554052093]
+position = Vector2(586, 428.50003)
+scale = Vector2(2.2734375, 2.628472)
+texture = ExtResource("5_ee763")
+
+[node name="Camera2D" type="Camera2D" parent="CreditsPart" unique_id=998977636]
+position = Vector2(-575, 309)
+
+[node name="CanvasLayer" type="CanvasLayer" parent="CreditsPart" unique_id=1043538162]
+
+[node name="RichTextLabel" type="RichTextLabel" parent="CreditsPart/CanvasLayer" unique_id=706878503]
+offset_right = 1164.0
+offset_bottom = 2609.0
+theme_override_constants/paragraph_separation = 10
+theme_override_font_sizes/normal_font_size = 30
+text = "CORE DEVELOPMENT TEAM
+Kyle Nham (koyleboy):
+Lead Systems Scripter
+Engine Architecture & Bug Resolution
+
+Riyad Zahraoui (dum_nub):
+Game & Level Designer
+Visual Effects (VFX) & Audio Design (SFX)
+Gameplay Scripter
+
+Huu Thang Tu (Ravduct):
+Lead Music Producer & Composer
+Gameplay Scripter & Integration
+
+TECHNOLOGY & ENGINES
+Developed with Godot Engine
+
+Powered by open-source innovation and GDScript.
+
+SPECIAL EVENTS & JAM RECOGNITIONS
+Hackathon Haven:
+
+Built from scratch in 24 hours.
+
+Hack Club Harvest:
+Reworked, improved, and expanded on over 2 weeks.
+
+SPECIAL THANKS
+To all of our playtesters, friends.
+
+Thank you for playing!"
+horizontal_alignment = 1
+
+[node name="back" type="Button" parent="CreditsPart/CanvasLayer" unique_id=321603602]
+offset_top = 573.0
+offset_right = 90.0
+offset_bottom = 648.0
+text = "skip"
+script = ExtResource("4_bvfni")
+
+[node name="CanvasLayer2" type="CanvasLayer" parent="." unique_id=1498921242]
+layer = 2
+
+[node name="ColorRect" type="ColorRect" parent="CanvasLayer2" unique_id=1264422450]
+modulate = Color(1, 1, 1, 0)
+offset_right = 1186.0
+offset_bottom = 705.0
+color = Color(0, 0, 0, 1)
