@@ -268,8 +268,6 @@ var foregroundMat: ShaderMaterial
 
 var allLayers: Array[TileMapLayer] = []
 var layerGrids: Dictionary = {}
-var reachTex: ImageTexture
-var reachKey: String = ""
 
 var foregroundTileMap: TileMapLayer
 
@@ -299,7 +297,6 @@ var moveIdleTime: float = 0.0
 
 var overlay: ColorRect
 var amount: float = 0.0
-var coverageTimer: float = 0.0
 
 func _ready():
 	var node: Node = get_parent()
@@ -389,18 +386,6 @@ func getTileType(layer: TileMapLayer, worldPos: Vector2) -> String:
 
 func buildAllJiggleGrids() -> void:
 	layerGrids.clear()
-	var max_w := 100
-	var max_h := 100
-	for layer in allLayers:
-		if layer.tile_set == null: continue
-		var rect := layer.get_used_rect()
-		max_w = maxi(max_w, rect.size.x)
-		max_h = maxi(max_h, rect.size.y)
-		
-	var zeros := PackedByteArray()
-	zeros.resize(max_w * max_h)
-	zeros.fill(0)
-	reachTex = ImageTexture.create_from_image(Image.create_from_data(max_w, max_h, false, Image.FORMAT_R8, zeros))
 
 	for layer in allLayers:
 		if layer.tile_set == null: continue
@@ -437,6 +422,7 @@ func buildAllJiggleGrids() -> void:
 			typeImg.set_pixel(cx, cy, Color(float(type_id) / 255.0, 0.0, 0.0))
 			kind_data[cy * rect.size.x + cx] = 2 if w > 0.01 else 1
 			
+		var reach_tex := ImageTexture.create_from_image(Image.create(rect.size.x, rect.size.y, false, Image.FORMAT_R8))
 		var gridTex = ImageTexture.create_from_image(img)
 		var typeTex = ImageTexture.create_from_image(typeImg)
 		var tilePx := Vector2(layer.tile_set.tile_size)
@@ -446,13 +432,13 @@ func buildAllJiggleGrids() -> void:
 		if mat != null:
 			mat.set_shader_parameter("cellData", gridTex)
 			mat.set_shader_parameter("typeData", typeTex)
-			mat.set_shader_parameter("reachData", reachTex)
+			mat.set_shader_parameter("reachData", reach_tex)
 			mat.set_shader_parameter("gridOrigin", origin)
 			mat.set_shader_parameter("cellSize", tilePx * layer.global_scale)
 			mat.set_shader_parameter("gridMin", rect.position)
 			mat.set_shader_parameter("gridSize", rect.size)
 
-		layerGrids[layer] = { "rect": rect, "kindData": kind_data, "origin": origin, "cellSize": tilePx * layer.global_scale }
+		layerGrids[layer] = { "rect": rect, "kindData": kind_data, "reachTex": reach_tex, "sources": [] }
 
 func applyMaterialsToLayers() -> void:
 	for layer in allLayers:
@@ -484,21 +470,16 @@ func kindAt(layer: TileMapLayer, cell: Vector2i) -> int:
 	if x < 0 or y < 0 or x >= rect.size.x or y >= rect.size.y: return 0
 	return kind_data[y * rect.size.x + x]
 
-func updateReach(onFloorRaw: bool) -> void:
-	if allLayers.is_empty() or reachTex == null: return
-	var sources: Array[Vector2i] = []
-	for layer in allLayers:
-		if layer == foregroundTileMap: continue
-		sources.append_array(touchedJigglyCells(layer))
-	if sources.is_empty(): return
-	
-	var parts: Array[String] = []
-	for s in sources: parts.append(str(s.x, ",", s.y))
-	parts.sort()
-	var key := ";".join(parts)
-	if key == reachKey: return
-	reachKey = key
-	rebuildReach(allLayers[0], sources)
+func updateReach() -> void:
+	for layer: TileMapLayer in layerGrids:
+		var sources := touchedJigglyCells(layer)
+		if sources.is_empty():
+			continue
+		var info: Dictionary = layerGrids[layer]
+		if sources == info["sources"]:
+			continue
+		info["sources"] = sources
+		rebuildReach(layer, sources)
 
 func touchedJigglyCells(layer: TileMapLayer) -> Array[Vector2i]:
 	var cells: Array[Vector2i] = []
@@ -559,7 +540,8 @@ func rebuildReach(layer: TileMapLayer, sources: Array[Vector2i]) -> void:
 		bytes[i] = int(round(v * 255.0))
 		
 	var img := Image.create_from_data(w, h, false, Image.FORMAT_R8, bytes)
-	reachTex.set_image(img)
+	var reach_tex: ImageTexture = info["reachTex"]
+	reach_tex.update(img)
 
 func hasTile(worldPos: Vector2) -> bool:
 	if foregroundTileMap == null: return false
@@ -574,6 +556,21 @@ func coverage() -> float:
 		var angle := TAU * float(i) / 8.0
 		if hasTile(center + Vector2(cos(angle), sin(angle)) * sampleRadius): hits += 1
 	return float(hits) / 9.0
+
+func _process(delta: float) -> void:
+	if foregroundTileMap == null or target == null:
+		return
+
+	amount = lerpf(amount, coverage(), 1.0 - exp(-easeSpeed * delta))
+	var eased := amount * amount * (3.0 - 2.0 * amount)
+	if overlay != null:
+		overlay.color = Color(darkColor.r, darkColor.g, darkColor.b, darkness * eased)
+
+	foregroundMat.set_shader_parameter("clearRadius", clearRadius)
+	foregroundMat.set_shader_parameter("fadeRadius", fadeRadius)
+	foregroundMat.set_shader_parameter("minAlpha", minAlpha)
+	foregroundMat.set_shader_parameter("reveal", eased)
+	foregroundMat.set_shader_parameter("revealPlayerPos", target.global_position)
 
 func addRipple(amount: float) -> void:
 	ripple = minf(ripple + amount, maxRipple)
@@ -703,7 +700,7 @@ func _physics_process(delta: float):
 	landCd = maxf(landCd - delta, 0.0)
 
 	updateFloorType(onFloorRaw)
-	updateReach(onFloorRaw)
+	updateReach()
 
 	if onFloorRaw: groundTimer = groundGrace
 	else: groundTimer = maxf(groundTimer - delta, 0.0)
@@ -758,14 +755,6 @@ func updateJelly(delta: float, grounded: bool) -> void:
 	var radiusMul: float = maxf(jiggleScale, 0.05)
 
 	if target != null:
-		coverageTimer += delta
-		if coverageTimer >= 0.2:
-			coverageTimer = 0.0
-			amount = lerpf(amount, coverage(), 1.0 - exp(-easeSpeed * delta))
-		
-		var eased := amount * amount * (3.0 - 2.0 * amount)
-		if overlay != null: overlay.color = Color(darkColor.r, darkColor.g, darkColor.b, darkness * eased)
-
 		var active_mats: Array[ShaderMaterial] = []
 		for layer in allLayers:
 			if isExcluded(layer): continue
@@ -784,8 +773,3 @@ func updateJelly(delta: float, grounded: bool) -> void:
 			mat.set_shader_parameter("frequency", waveFrequency)
 			mat.set_shader_parameter("edgeLock", edgeLock)
 			mat.set_shader_parameter("push", wavePush * jiggleScale)
-			mat.set_shader_parameter("clearRadius", clearRadius)
-			mat.set_shader_parameter("fadeRadius", fadeRadius)
-			mat.set_shader_parameter("minAlpha", minAlpha)
-			mat.set_shader_parameter("reveal", eased)
-			mat.set_shader_parameter("revealPlayerPos", target.global_position)
