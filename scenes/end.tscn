@@ -4,23 +4,46 @@
 [ext_resource type="Texture2D" uid="uid://dd41wb6sdpfym" path="res://image assets/endsky.png" id="2_o5lv4"]
 [ext_resource type="Texture2D" uid="uid://bi2dxr2wumna8" path="res://image assets/terrain1.png" id="3_8hmjt"]
 [ext_resource type="AudioStream" uid="uid://bxx2seuqgfpud" path="res://music/desert of the aninmate.mp3" id="3_o5lv4"]
+[ext_resource type="Texture2D" uid="uid://cr170c4n0lrnr" path="res://image assets/the_black_desert_planet.png" id="3_ovs12"]
 [ext_resource type="Script" uid="uid://dqeators6lse5" path="res://scripts/outro_skip.gd" id="4_bvfni"]
 [ext_resource type="Texture2D" uid="uid://32mmnak460u2" path="res://image assets/terrain2.png" id="4_o5lv4"]
+[ext_resource type="Texture2D" uid="uid://bc043ka0qyq50" path="res://image assets/ship whole.png" id="4_oc5t2"]
 [ext_resource type="Texture2D" uid="uid://wibq1wb3nhyr" path="res://image assets/1.png" id="5_ee763"]
+[ext_resource type="Texture2D" uid="uid://335jvy2icfcr" path="res://image assets/green outro planet.png" id="5_njoby"]
 
 [node name="EndCredis" type="Node2D" unique_id=824481200]
 script = ExtResource("1_8hmjt")
 
-[node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="." unique_id=1922808870]
-stream = ExtResource("3_o5lv4")
-
 [node name="Intro" type="Node2D" parent="." unique_id=258469293]
+
+[node name="background" type="ColorRect" parent="Intro" unique_id=706910387]
+offset_left = -3105.0
+offset_top = -1494.0
+offset_right = 3350.0
+offset_bottom = 705.0
+color = Color(0, 0, 0, 1)
 
 [node name="SpaceBG" type="Sprite2D" parent="Intro" unique_id=250972674]
 
 [node name="Planet" type="Sprite2D" parent="Intro" unique_id=1878205250]
+position = Vector2(-166, 144)
+scale = Vector2(0.75, 0.75)
+texture = ExtResource("3_ovs12")
 
 [node name="Rocket" type="Sprite2D" parent="Intro" unique_id=1302623696]
+position = Vector2(-947, 273)
+scale = Vector2(0.2, 0.2)
+texture = ExtResource("4_oc5t2")
+
+[node name="planet_from" type="Sprite2D" parent="Intro" unique_id=489654169]
+position = Vector2(-946, 448)
+texture = ExtResource("5_njoby")
+
+[node name="IntroCamera" type="Camera2D" parent="Intro" unique_id=1435344758]
+position = Vector2(-946, 276)
+
+[node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="." unique_id=1922808870]
+stream = ExtResource("3_o5lv4")
 
 [node name="CreditsPart" type="Node2D" parent="." unique_id=634790898]
 
