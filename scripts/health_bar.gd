@@ -1,6 +1,6 @@
 extends ProgressBar
 
-@onready var player = get_node("/root/level/player")
+@onready var player = get_tree().current_scene.get_node("player")
 
 func _ready():
 	var health_value = player.health

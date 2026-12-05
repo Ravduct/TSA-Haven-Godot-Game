@@ -6,13 +6,13 @@ enum direction {
 
 func spawn_enemy(loc: Vector2, type: String):
 	var enemy = get_node("%s_slime" % [type]).duplicate()
-	enemy.global_position = loc
 	enemy.show()
 	if type != "physics":
 		enemy.set_script(load("res://scripts/%s_slime.gd" % [type]))
-	var level = get_node("/root/level")
+	var level = get_tree().current_scene
 	var mobs = level.get_node_or_null("mobs")
 	var container = mobs if mobs != null else level
+	enemy.position = container.to_local(to_global(loc))
 	container.add_child.call_deferred(enemy)
 
 func _ready() -> void:

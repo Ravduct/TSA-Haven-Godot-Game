@@ -6,8 +6,6 @@
 [ext_resource type="Script" uid="uid://c7hgfjcw6cvmv" path="res://scripts/camera.gd" id="4_nph3f"]
 [ext_resource type="AudioStream" uid="uid://bjix07p152xu" path="res://audio/boing3.wav" id="6_e5b7i"]
 [ext_resource type="Script" uid="uid://nfy3p0xeur5x" path="res://scripts/health_bar.gd" id="9_ceexg"]
-[ext_resource type="Script" uid="uid://dgx2pevttqkki" path="res://scripts/win.gd" id="9_e4db7"]
-[ext_resource type="Texture2D" uid="uid://d0tcfa3okx38w" path="res://image assets/2026_11_14_0tt_Kleki.png" id="10_m1pml"]
 [ext_resource type="Texture2D" uid="uid://c2yx4e1aktd3" path="res://image assets/ground_tiles_dark.png" id="11_l71op"]
 [ext_resource type="AudioStream" uid="uid://c8umwxopcopo5" path="res://music/tutorial.mp3" id="12_8m6d0"]
 [ext_resource type="Texture2D" uid="uid://5oxnie65qaod" path="res://image assets/ground_tiles.png" id="12_u3lvm"]
@@ -39,21 +37,17 @@
 [ext_resource type="AudioStream" uid="uid://bxf5nv7texcia" path="res://audio/bite1.wav" id="28_4x363"]
 [ext_resource type="AudioStream" uid="uid://lkcc35gpm3mo" path="res://audio/bite2.wav" id="29_id7e6"]
 [ext_resource type="AudioStream" uid="uid://d22w8v0npbgjv" path="res://audio/bite3.wav" id="30_oaha2"]
-[ext_resource type="Shader" uid="uid://6nm0pxflaxx0" path="res://shaders/gooeyoozybalooozyjacuuzii.gdshader" id="34_l5f2p"]
 [ext_resource type="Script" uid="uid://c2xf0lhqm5dm3" path="res://scripts/continue.gd" id="35_7jt8v"]
-[ext_resource type="Texture2D" uid="uid://gjrqn0h5stmd" path="res://image assets/jelly planet better.png" id="35_8m6d0"]
 [ext_resource type="Script" uid="uid://bymvbcjeqq3jh" path="res://scripts/exit.gd" id="36_fmutc"]
 [ext_resource type="Script" uid="uid://dlui3sdwgu3ys" path="res://scripts/bgvolume.gd" id="37_fmutc"]
 [ext_resource type="Script" uid="uid://dk5aa6gug6xuo" path="res://scripts/sfxvolume.gd" id="38_rlaim"]
+[ext_resource type="PackedScene" uid="uid://d2jwoemccusgb" path="res://scenes/caves.tscn" id="46_jm24b"]
 
 [sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_e5b7i"]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_g2s1d"]
 radius = 28.62
 height = 150.34
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_mmx0x"]
-size = Vector2(400, 400)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_xo828"]
 size = Vector2(11251, 2543)
@@ -920,7 +914,7 @@ func refresh() -> void:
 		push_warning(\"OVERLAY: no tiles matched. Check Overlay Types against the 'type' value painted on your tiles in the TileSet, and that Overlay Textures has a texture in the same slot.\")
 "
 
-[sub_resource type="Image" id="Image_8m6d0"]
+[sub_resource type="Image" id="Image_id7e6"]
 data = {
 "data": PackedByteArray("AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wAAAAAB/wH/Af8B/wH/Af8B/wH/Af8B/wH/Af8B/wH/Af8B/wH/Af8B/wH/Af8B/wH/Af8B/wH/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAf8B/wH/Af8B/wH/Af8B/wH/Af8B/wH/Af8B/wH/Af8B/wH/Af8B/wH/Af8B/wH/Af8B/wH/Af8B/wH/Af8B/wH/Af8B/wH/Af8B/wH/Af8B/wH/Af8B/wH/Af8B/wH/Af8B/wH/Af8B/wH/AAAAAAAAAAAAAAAAAv8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAv8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wL/Av8C/wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD/wP/A/8D/wP/A/8D/wP/A/8D/wP/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP/A/8D/wP/A/8D/wP/A/8D/wP/A/8D/wP/A/8D/wP/A/8D/wP/A/8D/wP/A/8D/wP/A/8D/wP/A/8D/wP/A/8D/wP/A/8D/wP/A/8D/wP/A/8D/wP/A/8D/wP/A/8D/wP/A/8D/wP/A/8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAE/wT/BP8E/wT/BP8E/wT/BP8E/wT/BP8E/wT/BP8E/wT/BP8E/wT/BP8E/wT/BP8E/wT/BP8E/wT/BP8E/wT/BP8E/wT/BP8E/wT/BP8E/wT/BP8E/wT/BP8E/wT/BP8E/wT/BP8E/wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAF/wX/Bf8F/wX/Bf8F/wX/Bf8F/wX/Bf8F/wX/Bf8F/wX/Bf8F/wX/Bf8F/wX/Bf8F/wX/Bf8F/wX/Bf8F/wX/Bf8F/wX/Bf8F/wX/Bf8F/wX/Bf8F/wX/Bf8F/wX/Bf8F/wX/Bf8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABv8G/wb/Bv8G/wb/Bv8G/wb/Bv8G/wb/Bv8G/wb/Bv8G/wb/Bv8G/wb/Bv8G/wb/Bv8G/wb/Bv8G/wb/Bv8G/wb/Bv8G/wb/Bv8G/wb/Bv8G/wb/Bv8G/wb/Bv8G/wb/Bv8G/wb/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB/8H/wf/B/8H/wf/B/8H/wf/B/8H/wf/B/8H/wf/B/8H/wf/B/8H/wf/B/8H/wf/B/8H/wf/B/8H/wf/B/8H/wf/B/8H/wf/B/8H/wf/B/8H/wf/B/8H/wf/B/8H/wf/B/8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAI/wj/CP8I/wj/CP8I/wj/CP8I/wj/CP8I/wj/CP8I/wj/CP8I/wj/CP8I/wj/CP8I/wj/CP8I/wj/CP8I/wj/CP8I/wj/CP8I/wj/CP8I/wj/CP8I/wj/CP8I/wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAJ/wn/Cf8J/wn/Cf8J/wAAAAAAAAAAAAAAAAAACf8J/wn/Cf8J/wn/Cf8J/wn/Cf8J/wn/Cf8AAAAAAAAAAAAACf8J/wn/Cf8J/wn/Cf8J/wAAAAAAAAAAAAAAAA=="),
 "format": "RedGreen",
@@ -929,8 +923,8 @@ data = {
 "width": 206
 }
 
-[sub_resource type="ImageTexture" id="ImageTexture_jm24b"]
-image = SubResource("Image_8m6d0")
+[sub_resource type="ImageTexture" id="ImageTexture_oaha2"]
+image = SubResource("Image_id7e6")
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_mm1bc"]
 shader = ExtResource("16_dtnkp")
@@ -942,7 +936,7 @@ shader_parameter/wave_height = 6.0
 shader_parameter/wave_length = 120.0
 shader_parameter/depth_range = 600.0
 shader_parameter/glow_size = 400.0
-shader_parameter/cell_data = SubResource("ImageTexture_jm24b")
+shader_parameter/cell_data = SubResource("ImageTexture_oaha2")
 shader_parameter/grid_origin = Vector2(2000, 1098)
 shader_parameter/cell_size = Vector2(100, 100)
 shader_parameter/grid_size = Vector2i(206, 10)
@@ -1308,19 +1302,6 @@ animations = [{
 "speed": 3.0
 }]
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_7olc6"]
-shader = ExtResource("34_l5f2p")
-shader_parameter/aspect_ratio = 2.0
-shader_parameter/rotation_speed = 0.1
-shader_parameter/scroll_direction = Vector2(1, 20)
-shader_parameter/wobble_strength = 0.7
-shader_parameter/wobble_frequency = 3.4
-shader_parameter/wobble_speed = 2.2
-shader_parameter/as_shadow = false
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_l4wpc"]
-size = Vector2(7873, 3265)
-
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_bkp3o"]
 shader = ExtResource("20_e5b7i")
 shader_parameter/blur_amount = 2.0
@@ -1330,7 +1311,7 @@ shader_parameter/blur_amount = 2.0
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_mti6b"]
 size = Vector2(787.50024, 3276.042)
 
-[node name="level" type="Node2D" unique_id=1801803192]
+[node name="level2" type="Node2D" unique_id=1801803192]
 
 [node name="backgound" parent="." unique_id=1550976510 instance=ExtResource("1_dtnkp")]
 z_index = -10
@@ -1391,18 +1372,6 @@ stream = ExtResource("12_8m6d0")
 autoplay = true
 bus = &"Music"
 parameters/looping = true
-
-[node name="win" type="Area2D" parent="." unique_id=873392877]
-position = Vector2(21706, -599)
-collision_mask = 9
-script = ExtResource("9_e4db7")
-
-[node name="hitbox" type="CollisionShape2D" parent="win" unique_id=1009273710]
-position = Vector2(29, 40)
-shape = SubResource("RectangleShape2D_mmx0x")
-
-[node name="sprite" type="Sprite2D" parent="win/hitbox" unique_id=389319487]
-texture = ExtResource("10_m1pml")
 
 [node name="zoom zone" type="Area2D" parent="." unique_id=1605697394]
 position = Vector2(-3783, 924)
@@ -1637,23 +1606,6 @@ bus = &"SFX"
 stream = ExtResource("30_oaha2")
 bus = &"SFX"
 
-[node name="wall" type="TextureRect" parent="." unique_id=2082762597]
-material = SubResource("ShaderMaterial_7olc6")
-offset_left = 23051.0
-offset_top = -948.0
-offset_right = 30949.0
-offset_bottom = 2282.0
-texture = ExtResource("35_8m6d0")
-stretch_mode = 1
-
-[node name="StaticBody2D" type="StaticBody2D" parent="wall" unique_id=767824466]
-collision_layer = 8
-collision_mask = 0
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="wall/StaticBody2D" unique_id=1806367854]
-position = Vector2(3926.5, 1622.5)
-shape = SubResource("RectangleShape2D_l4wpc")
-
 [node name="HUD" type="CanvasLayer" parent="." unique_id=1836531972]
 process_mode = 3
 follow_viewport_scale = 0.001
@@ -1801,3 +1753,59 @@ script = ExtResource("21_ceexg")
 position = Vector2(-2887.499, 96.354004)
 scale = Vector2(1, 0.9999998)
 shape = SubResource("RectangleShape2D_mti6b")
+
+[node name="Caves" parent="." unique_id=1558874040 node_paths=PackedStringArray("shared_player") instance=ExtResource("46_jm24b")]
+position = Vector2(26393, -1704)
+shared_player = NodePath("../player")
+
+[node name="checkpoint" type="Area2D" parent="Caves" unique_id=1706108992]
+position = Vector2(-2574, 1038)
+collision_mask = 9
+script = ExtResource("22_x0j2r")
+
+[node name="hitbox" type="CollisionShape2D" parent="Caves/checkpoint" unique_id=537505452]
+position = Vector2(0, -45)
+shape = SubResource("RectangleShape2D_ho1fe")
+
+[node name="jello" type="AnimatedSprite2D" parent="Caves/checkpoint/hitbox" unique_id=225623238]
+z_index = -1
+position = Vector2(0, -2)
+sprite_frames = SubResource("SpriteFrames_vufox")
+
+[node name="Bite1" type="AudioStreamPlayer" parent="Caves/checkpoint" unique_id=6473787]
+stream = ExtResource("28_4x363")
+bus = &"SFX"
+
+[node name="Bite2" type="AudioStreamPlayer" parent="Caves/checkpoint" unique_id=809958849]
+stream = ExtResource("29_id7e6")
+bus = &"SFX"
+
+[node name="Bite3" type="AudioStreamPlayer" parent="Caves/checkpoint" unique_id=21624153]
+stream = ExtResource("30_oaha2")
+bus = &"SFX"
+
+[node name="checkpoint2" type="Area2D" parent="Caves" unique_id=1498804554]
+position = Vector2(24199, 11173)
+collision_mask = 9
+script = ExtResource("22_x0j2r")
+
+[node name="hitbox" type="CollisionShape2D" parent="Caves/checkpoint2" unique_id=209820541]
+position = Vector2(0, -45)
+shape = SubResource("RectangleShape2D_ho1fe")
+
+[node name="jello" type="AnimatedSprite2D" parent="Caves/checkpoint2/hitbox" unique_id=482708585]
+z_index = -1
+position = Vector2(0, -2)
+sprite_frames = SubResource("SpriteFrames_vufox")
+
+[node name="Bite1" type="AudioStreamPlayer" parent="Caves/checkpoint2" unique_id=358368612]
+stream = ExtResource("28_4x363")
+bus = &"SFX"
+
+[node name="Bite2" type="AudioStreamPlayer" parent="Caves/checkpoint2" unique_id=445666248]
+stream = ExtResource("29_id7e6")
+bus = &"SFX"
+
+[node name="Bite3" type="AudioStreamPlayer" parent="Caves/checkpoint2" unique_id=1781538439]
+stream = ExtResource("30_oaha2")
+bus = &"SFX"

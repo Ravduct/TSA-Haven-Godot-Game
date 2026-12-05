@@ -17,7 +17,7 @@ var player
 
 func _ready():
 	turnaround()
-	player = get_node("/root/level/player")
+	player = get_tree().current_scene.get_node("player")
 
 func turn(targetdir: direction):
 	dir = targetdir

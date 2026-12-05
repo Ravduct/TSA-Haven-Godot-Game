@@ -5,5 +5,5 @@ func _ready():
 
 func on_press():
 	get_tree().paused = false
-	$"/root/level/HUD/tablet".hide()
-	$"/root/level/HUD/blur".hide()
+	get_tree().current_scene.get_node("HUD/tablet").hide()
+	get_tree().current_scene.get_node("HUD/blur").hide()

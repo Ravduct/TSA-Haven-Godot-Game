@@ -67,7 +67,7 @@ func _physics_process(delta: float) -> void:
 	#chase the player
 	speed = 200
 	jump = false
-	$ray.target_position = get_node("/root/level/player").global_position - global_position
+	$ray.target_position = get_tree().current_scene.get_node("player").global_position - global_position
 	if $ray.is_colliding():
 		var collider = $ray.get_collider()
 		var distance = $ray.get_collision_point() - global_position

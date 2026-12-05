@@ -318,7 +318,7 @@ func _ready():
 		if child is TileMapLayer and not isExcluded(child):
 			allLayers.append(child)
 			var name_lower = child.name.to_lower()
-			if "fore" in name_lower or child.z_index > 0:
+			if child.get_used_rect().has_area() and ("fore" in name_lower or child.z_index > 0):
 				foregroundTileMap = child
 
 	if foregroundTileMap != null:

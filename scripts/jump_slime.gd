@@ -27,7 +27,7 @@ func _physics_process(delta: float) -> void:
 		falling = 0
 		ground += 1
 		velocity = up_direction.rotated(deg_to_rad(-90 if flipped else 90)) * speed
-		if (get_node("/root/level/player").global_position - global_position).length() < 500 && ground > 40: 
+		if (get_tree().current_scene.get_node("player").global_position - global_position).length() < 500 && ground > 40:
 			velocity += up_direction * jump_power
 	
 	if falling > 5: up_direction = Vector2.UP
@@ -44,7 +44,7 @@ func _physics_process(delta: float) -> void:
 	last_state = is_on_floor()
 	move_and_slide()
 	
-	if (ground <= 40 || (get_node("/root/level/player").global_position - global_position).length() >= 500) && !is_on_floor() && last_state: velocity = up_direction.rotated(deg_to_rad(90 if flipped else -90)) * 30
+	if (ground <= 40 || (get_tree().current_scene.get_node("player").global_position - global_position).length() >= 500) && !is_on_floor() && last_state: velocity = up_direction.rotated(deg_to_rad(90 if flipped else -90)) * 30
 	# collision detection for turning
 	var temp = up_direction
 	for i in get_slide_collision_count():

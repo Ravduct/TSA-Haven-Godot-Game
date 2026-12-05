@@ -6,8 +6,8 @@ var jello: AnimatedSprite2D
 var active = true
 
 func _ready():
-	player = get_node("/root/level/player")
-	respawnPoint = get_node("/root/level/respawn")
+	player = get_tree().current_scene.get_node("player")
+	respawnPoint = get_tree().current_scene.get_node("respawn")
 	jello = get_node("hitbox/jello")
 	body_entered.connect(on_hit)
 	$"hitbox/jello".frame_changed.connect(on_frame)
@@ -15,7 +15,7 @@ func _ready():
 func on_hit(node: Node):
 	if node != player || !active: return
 	active = false
-	respawnPoint.position = self.position
+	respawnPoint.global_position = global_position
 	
 	jello.play()
 	
