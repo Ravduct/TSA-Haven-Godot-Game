@@ -9,14 +9,12 @@ func _enter_tree() -> void:
 		return
 
 	# The containing level provides the player, camera, and background.
-	$Engine.player_node = shared_player
-	$"Ship Top".player_node = shared_player
 	$"lower ship".player_node = shared_player
-	for node in [$player, $backgound, $respawn, $AudioStreamPlayer, $CanvasLayer]:
+	for node in [$player, $backgound, $respawn, $CanvasLayer]:
 		remove_child(node)
 		node.free()
-	# The cave is already part of this level, so skip its old scene switch.
-	$Area2D.monitoring = false
+	$AudioStreamPlayer.autoplay = false
+	$AudioStreamPlayer.process_mode = Node.PROCESS_MODE_ALWAYS
 	set_process_input(false)
 
 func _ready() -> void:

@@ -269,7 +269,7 @@ var foregroundMat: ShaderMaterial
 var allLayers: Array[TileMapLayer] = []
 var layerGrids: Dictionary = {}
 
-var foregroundTileMap: TileMapLayer
+var foregroundLayers: Array[TileMapLayer] = []
 
 var lastFloorType: String = ""
 var lastFloorJiggly: bool = false
@@ -316,10 +316,8 @@ func _ready():
 			allLayers.append(child)
 			var name_lower = child.name.to_lower()
 			if child.get_used_rect().has_area() and ("fore" in name_lower or child.z_index > 0):
-				foregroundTileMap = child
-
-	if foregroundTileMap != null:
-		foregroundTileMap.z_index = frontZ
+				foregroundLayers.append(child)
+				child.z_index = frontZ
 
 	jiggleShader = Shader.new()
 	jiggleShader.code = UNIFIED_SHADER
@@ -384,11 +382,21 @@ func getTileType(layer: TileMapLayer, worldPos: Vector2) -> String:
 	var value = data.get_custom_data("type")
 	return value if value is String else ""
 
+func deformationSource(layer: TileMapLayer) -> TileMapLayer:
+	if layer.name != &"bg terrain" and layer.name != &"foreground terrain":
+		return layer
+	var terrain := layer.get_parent().get_node_or_null("terrain") as TileMapLayer
+	if terrain == null or terrain.tile_set == null or not allLayers.has(terrain):
+		return layer
+	if layer.global_transform == terrain.global_transform and layer.tile_set.tile_size == terrain.tile_set.tile_size:
+		return terrain
+	return layer
+
 func buildAllJiggleGrids() -> void:
 	layerGrids.clear()
 
 	for layer in allLayers:
-		if layer.tile_set == null: continue
+		if layer.tile_set == null or deformationSource(layer) != layer: continue
 		var rect := layer.get_used_rect()
 		if rect.size.x <= 0 or rect.size.y <= 0: continue
 		
@@ -428,8 +436,10 @@ func buildAllJiggleGrids() -> void:
 		var tilePx := Vector2(layer.tile_set.tile_size)
 		var origin := layer.to_global(layer.map_to_local(Vector2i.ZERO) - tilePx * 0.5)
 
-		var mat: ShaderMaterial = layer.material as ShaderMaterial
-		if mat != null:
+		for draw_layer in allLayers:
+			if draw_layer.tile_set == null or deformationSource(draw_layer) != layer:
+				continue
+			var mat := draw_layer.material as ShaderMaterial
 			mat.set_shader_parameter("cellData", gridTex)
 			mat.set_shader_parameter("typeData", typeTex)
 			mat.set_shader_parameter("reachData", reach_tex)
@@ -445,10 +455,8 @@ func applyMaterialsToLayers() -> void:
 		if isExcluded(layer):
 			continue
 		layer.use_parent_material = false
-		if layer == foregroundTileMap:
-			layer.material = foregroundMat
-		else:
-			layer.material = baseJiggleMat.duplicate()
+		var template := foregroundMat if layer in foregroundLayers else baseJiggleMat
+		layer.material = template.duplicate()
 
 func buildOverlay() -> void:
 	var canvas := CanvasLayer.new()
@@ -544,8 +552,10 @@ func rebuildReach(layer: TileMapLayer, sources: Array[Vector2i]) -> void:
 	reach_tex.update(img)
 
 func hasTile(worldPos: Vector2) -> bool:
-	if foregroundTileMap == null: return false
-	return foregroundTileMap.get_cell_source_id(foregroundTileMap.local_to_map(foregroundTileMap.to_local(worldPos))) != -1
+	for layer in foregroundLayers:
+		if layer.get_cell_source_id(layer.local_to_map(layer.to_local(worldPos))) != -1:
+			return true
+	return false
 
 func coverage() -> float:
 	if target == null: return 0.0
@@ -558,7 +568,7 @@ func coverage() -> float:
 	return float(hits) / 9.0
 
 func _process(delta: float) -> void:
-	if foregroundTileMap == null or target == null:
+	if foregroundLayers.is_empty() or target == null:
 		return
 
 	amount = lerpf(amount, coverage(), 1.0 - exp(-easeSpeed * delta))
@@ -566,11 +576,13 @@ func _process(delta: float) -> void:
 	if overlay != null:
 		overlay.color = Color(darkColor.r, darkColor.g, darkColor.b, darkness * eased)
 
-	foregroundMat.set_shader_parameter("clearRadius", clearRadius)
-	foregroundMat.set_shader_parameter("fadeRadius", fadeRadius)
-	foregroundMat.set_shader_parameter("minAlpha", minAlpha)
-	foregroundMat.set_shader_parameter("reveal", eased)
-	foregroundMat.set_shader_parameter("revealPlayerPos", target.global_position)
+	for layer in foregroundLayers:
+		var mat := layer.material as ShaderMaterial
+		mat.set_shader_parameter("clearRadius", clearRadius)
+		mat.set_shader_parameter("fadeRadius", fadeRadius)
+		mat.set_shader_parameter("minAlpha", minAlpha)
+		mat.set_shader_parameter("reveal", eased)
+		mat.set_shader_parameter("revealPlayerPos", target.global_position)
 
 func addRipple(amount: float) -> void:
 	ripple = minf(ripple + amount, maxRipple)
@@ -671,10 +683,10 @@ func updateMoveSound(delta: float, grounded: bool, speedX: float) -> void:
 func updateFloorType(onFloorRaw: bool) -> void:
 	var found := false
 	var tile := ""
-	if foregroundTileMap != null:
+	for layer in foregroundLayers:
 		var probe := body.global_position + feetOffset + Vector2(0.0, footProbe)
-		var fg_tile = getTileType(foregroundTileMap, probe)
-		if fg_tile != "": tile = fg_tile; found = true
+		var fg_tile := getTileType(layer, probe)
+		if fg_tile != "": tile = fg_tile; found = true; break
 	if not found:
 		for i in body.get_slide_collision_count():
 			var c := body.get_slide_collision(i)
@@ -685,7 +697,7 @@ func updateFloorType(onFloorRaw: bool) -> void:
 				if c_tile != "": tile = c_tile; found = true; break
 	if not found and onFloorRaw:
 		for layer in allLayers:
-			if layer == foregroundTileMap: continue
+			if layer in foregroundLayers: continue
 			var probe := body.global_position + feetOffset + Vector2(0.0, footProbe)
 			var probe_tile = getTileType(layer, probe)
 			if probe_tile != "": tile = probe_tile; found = true; break
@@ -759,8 +771,6 @@ func updateJelly(delta: float, grounded: bool) -> void:
 		for layer in allLayers:
 			if isExcluded(layer): continue
 			if layer != null and layer.material is ShaderMaterial: active_mats.append(layer.material)
-		if foregroundTileMap != null and not isExcluded(foregroundTileMap) and foregroundTileMap.material is ShaderMaterial:
-			active_mats.append(foregroundTileMap.material)
 
 		for mat in active_mats:
 			mat.set_shader_parameter("playerPos", dentPos)

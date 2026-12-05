@@ -31,14 +31,14 @@ position = Vector2(-166, 144)
 scale = Vector2(0.75, 0.75)
 texture = ExtResource("3_ovs12")
 
+[node name="planet_from" type="Sprite2D" parent="Intro" unique_id=489654169]
+position = Vector2(-946, 296)
+texture = ExtResource("5_njoby")
+
 [node name="Rocket" type="Sprite2D" parent="Intro" unique_id=1302623696]
-position = Vector2(-947, 273)
+position = Vector2(-947.00006, 281.00003)
 scale = Vector2(0.2, 0.2)
 texture = ExtResource("4_oc5t2")
-
-[node name="planet_from" type="Sprite2D" parent="Intro" unique_id=489654169]
-position = Vector2(-946, 448)
-texture = ExtResource("5_njoby")
 
 [node name="IntroCamera" type="Camera2D" parent="Intro" unique_id=1435344758]
 position = Vector2(-946, 276)
