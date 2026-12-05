@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://cid3wt4qqxin"]
 
-[ext_resource type="Script" path="res://queen_jello.gd" id="1_pgd4x"]
-[ext_resource type="Texture2D" path="res://image assets/queenslime blank.png" id="2_sf02b"]
+[ext_resource type="Script" uid="uid://drp0k566ucyv1" path="res://queen_jello.gd" id="1_pgd4x"]
+[ext_resource type="Texture2D" uid="uid://ndlemc451rj3" path="res://image assets/queenslime blank.png" id="2_sf02b"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_4kxuq"]
 size = Vector2(444, 307)
