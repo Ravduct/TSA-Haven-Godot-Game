@@ -1,159 +1,176 @@
 extends CanvasLayer
+## Screen transitions. Add this script as an Autoload named "Transition"
+## (Project Settings > Globals > Autoload), then call it from anywhere:
+##
+##   Transition.changeScene("res://levels/level2.tscn")
+##   Transition.changeScene("res://levels/level2.tscn", Transition.Style.IRIS, 0.7)
+##   Transition.reloadScene(Transition.Style.WIPE_RIGHT)
+##   Transition.through(func(): player.global_position = spawnPoint.global_position)
 
-enum Style {
-	IRIS,        # circle closes on player, opens in new scene
-	PIXEL_SWEEP, # blocky pixel wipe from one side
-	GLITCH,      # scanline + RGB split burst
-}
+signal covered
+signal finished
 
-@export var default_style: Style = Style.IRIS
-@export var duration: float = 0.45
-@export var whoosh_sound: AudioStream
+enum Style { FADE, WIPE_RIGHT, WIPE_LEFT, IRIS }
 
-var _shader_rect: ColorRect
-var _shader: Shader
-var _busy: bool = false
-var _sfx: AudioStreamPlayer
+## Seconds the screen stays fully covered before the scene swaps.
+@export var holdTime: float = 0.1
+## Softness of the wipe / iris edge.
+@export var edgeSoftness: float = 0.04
 
-const TRANSITION_SHADER := """
+const SHADER := """
 shader_type canvas_item;
-
-uniform float progress : hint_range(0.0, 1.0) = 0.0;
-uniform int style = 0;              // 0 iris, 1 pixel sweep, 2 glitch
-uniform vec2 center = vec2(0.5, 0.5);
-uniform vec3 tint = vec3(0.02, 0.01, 0.05);
-uniform float pixel_size = 48.0;
-uniform float glitch_amount = 0.0;
-
-float hash(vec2 p) {
-	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
-}
-
+uniform vec4 color : source_color = vec4(0.0, 0.0, 0.0, 1.0);
+uniform float progress = 0.0;
+uniform int mode = 0;
+uniform float flip = 0.0;
+uniform float aspect = 1.78;
+uniform vec2 center = vec2(0.5);
+uniform float soft = 0.04;
 void fragment() {
-	vec2 uv = UV;
 	float cover = 0.0;
-
-	if (style == 0) {
-		// Iris: cover expands as progress goes 0->1
-		float aspect = SCREEN_PIXEL_SIZE.y / SCREEN_PIXEL_SIZE.x;
-		vec2 d = (uv - center) * vec2(1.0, aspect);
-		float r = length(d);
-		float max_r = 1.0;
-		float radius = mix(max_r, 0.0, progress);
-		cover = 1.0 - smoothstep(radius - 0.02, radius + 0.02, r);
-		// subtle edge glow
-		float edge = smoothstep(radius + 0.05, radius, r);
-		vec3 edge_tint = vec3(0.3, 0.6, 1.0) * edge * 0.5;
-		COLOR = vec4(tint + edge_tint, cover);
-		return;
+	if (mode == 0) {
+		cover = progress;
+	} else if (mode == 1) {
+		float pos = mix(UV.x, 1.0 - UV.x, flip);
+		float e = progress * (1.0 + 2.0 * soft) - soft;
+		cover = 1.0 - smoothstep(e - soft, e + soft, pos);
+	} else {
+		vec2 p = (UV - center) * vec2(aspect, 1.0);
+		vec2 corner = vec2(max(center.x, 1.0 - center.x) * aspect, max(center.y, 1.0 - center.y));
+		float radius = (1.0 - progress) * (length(corner) + 2.0 * soft) - soft;
+		cover = smoothstep(radius - soft, radius + soft, length(p));
 	}
-
-	if (style == 1) {
-		// Pixel sweep: diagonal blocks snap on
-		vec2 grid = floor(uv * vec2(SCREEN_PIXEL_SIZE.y / pixel_size) * vec2(1.0, 1.0));
-		float n = hash(grid);
-		float threshold = progress * 1.2 - 0.1;
-		cover = step(n, threshold);
-		// direction bias so it feels like a wipe
-		float dir = uv.x * 0.6 + (1.0 - uv.y) * 0.4;
-		cover = max(cover, step(dir, progress * 1.2 - 0.2));
-		COLOR = vec4(tint, cover);
-		return;
-	}
-
-	// Glitch
-	vec2 guv = uv;
-	float line = floor(uv.y * 60.0);
-	float jitter = (hash(vec2(line, floor(TIME * 30.0))) - 0.5) * glitch_amount * 0.1;
-	guv.x += jitter;
-	float band = step(0.5, hash(vec2(line, floor(TIME * 20.0)))) * glitch_amount;
-	vec3 col = tint;
-	col.r += band * 0.3;
-	col.b += band * 0.3;
-	cover = smoothstep(0.0, 1.0, progress);
-	COLOR = vec4(col, cover);
+	COLOR = vec4(color.rgb, color.a * cover);
 }
 """
 
+var rect: ColorRect
+var mat: ShaderMaterial
+var busy: bool = false
+var irisCenter: Vector2 = Vector2(0.5, 0.5)
+
+
 func _ready() -> void:
-	layer = 2000
+	layer = 100
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	var shader := Shader.new()
+	shader.code = SHADER
+	mat = ShaderMaterial.new()
+	mat.shader = shader
+	rect = ColorRect.new()
+	rect.name = "TransitionRect"
+	rect.material = mat
+	rect.set_anchors_preset(Control.PRESET_FULL_RECT)
+	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	rect.visible = false
+	add_child(rect)
 
-	_shader = Shader.new()
-	_shader.code = TRANSITION_SHADER
 
-	_shader_rect = ColorRect.new()
-	_shader_rect.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_shader_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var mat := ShaderMaterial.new()
-	mat.shader = _shader
-	_shader_rect.material = mat
-	_shader_rect.visible = false
-	add_child(_shader_rect)
-
-	if whoosh_sound:
-		_sfx = AudioStreamPlayer.new()
-		_sfx.stream = whoosh_sound
-		add_child(_sfx)
-
-# Call this instead of get_tree().change_scene_to_file()
-func go_to_scene(path: String, style: Style = Style.IRIS, center_world: Vector2 = Vector2.INF) -> void:
-	if _busy:
+## Fades/wipes out, swaps to the scene at `path`, then fades/wipes back in.
+func changeScene(path: String, style: Style = Style.FADE, duration: float = 0.5, color: Color = Color.BLACK) -> void:
+	print("Transition.changeScene called: ", path)
+	if busy:
+		push_warning("Transition: ignored, a transition is already running")
 		return
-	_busy = true
-
-	var mat: ShaderMaterial = _shader_rect.material
-	mat.set_shader_parameter("style", int(style))
-	mat.set_shader_parameter("progress", 0.0)
-	mat.set_shader_parameter("glitch_amount", 0.0)
-
-	# Convert world center (e.g. player) to viewport UV for the iris
-	if center_world != Vector2.INF:
-		var vp := get_viewport()
-		var cam := vp.get_camera_2d()
-		var screen_pos := center_world
-		if cam:
-			screen_pos = vp.get_canvas_transform() * center_world
-		var uv := screen_pos / vp.get_visible_rect().size
-		mat.set_shader_parameter("center", uv)
-	else:
-		mat.set_shader_parameter("center", Vector2(0.5, 0.5))
-
-	_shader_rect.visible = true
-
-	if _sfx:
-		_sfx.play()
-
-	# --- cover ---
-	await _animate_progress(mat, 0.0, 1.0, duration, style)
-
-	# --- swap scene ---
+	if not ResourceLoader.exists(path):
+		push_error("Transition: scene not found: '" + path + "' (must look like res://folder/scene.tscn)")
+		return
+	busy = true
+	await cover(style, duration, color)
+	await holdCovered()
 	var err := get_tree().change_scene_to_file(path)
 	if err != OK:
-		push_error("SceneTransition: failed to load " + path)
-		_shader_rect.visible = false
-		_busy = false
+		push_error("Transition: could not load " + path)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	await reveal(style, duration, color)
+	busy = false
+
+
+func reloadScene(style: Style = Style.FADE, duration: float = 0.5, color: Color = Color.BLACK) -> void:
+	var current := get_tree().current_scene
+	if current == null or current.scene_file_path == "":
 		return
+	await changeScene(current.scene_file_path, style, duration, color)
 
-	# Wait for the new scene to be ready
-	await get_tree().process_frame
-	await get_tree().process_frame
 
-	# --- uncover ---
-	await _animate_progress(mat, 1.0, 0.0, duration, style, true)
-	_shader_rect.visible = false
-	_busy = false
+## Covers the screen, runs `action` (teleport the player, swap a room, etc.), then reveals.
+func through(action: Callable, style: Style = Style.FADE, duration: float = 0.4, color: Color = Color.BLACK) -> void:
+	if busy:
+		return
+	busy = true
+	await cover(style, duration, color)
+	await holdCovered()
+	await action.call()
+	await reveal(style, duration, color)
+	busy = false
 
-func _animate_progress(mat: ShaderMaterial, from: float, to: float, dur: float, style: Style, reverse: bool = false) -> void:
+
+## Aim the iris at a node (for example the player) instead of the screen centre.
+func focusOn(node: Node2D) -> void:
+	if node == null or not is_instance_valid(node):
+		irisCenter = Vector2(0.5, 0.5)
+		return
+	var size: Vector2 = get_viewport().get_visible_rect().size
+	irisCenter = node.get_global_transform_with_canvas().origin / size
+
+
+func clearFocus() -> void:
+	irisCenter = Vector2(0.5, 0.5)
+
+
+## Just the "out" half. Await it, do your thing, then call reveal() with the same arguments.
+func cover(style: Style = Style.FADE, duration: float = 0.5, color: Color = Color.BLACK) -> void:
+	prepare(style, color, false)
+	rect.visible = true
+	rect.mouse_filter = Control.MOUSE_FILTER_STOP
+	await animate(0.0, 1.0, duration)
+	covered.emit()
+
+
+## Just the "in" half.
+func reveal(style: Style = Style.FADE, duration: float = 0.5, color: Color = Color.BLACK) -> void:
+	prepare(style, color, true)
+	rect.visible = true
+	await animate(1.0, 0.0, duration)
+	rect.visible = false
+	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	finished.emit()
+
+
+func holdCovered() -> void:
+	if holdTime > 0.0:
+		await get_tree().create_timer(holdTime, true, false, true).timeout
+
+
+func prepare(style: Style, color: Color, revealing: bool) -> void:
+	var size: Vector2 = get_viewport().get_visible_rect().size
+	var mode: int = 0
+	var flip: bool = false
+	match style:
+		Style.WIPE_RIGHT:
+			mode = 1
+		Style.WIPE_LEFT:
+			mode = 1
+			flip = true
+		Style.IRIS:
+			mode = 2
+	# When revealing a wipe, keep travelling in the same direction instead of retracing.
+	if mode == 1 and revealing:
+		flip = not flip
+	mat.set_shader_parameter("mode", mode)
+	mat.set_shader_parameter("flip", 1.0 if flip else 0.0)
+	mat.set_shader_parameter("color", color)
+	mat.set_shader_parameter("aspect", size.x / maxf(size.y, 1.0))
+	mat.set_shader_parameter("center", irisCenter)
+	mat.set_shader_parameter("soft", edgeSoftness)
+
+
+func animate(from: float, to: float, duration: float) -> void:
+	mat.set_shader_parameter("progress", from)
 	var tween := create_tween()
-	if style == Style.GLITCH:
-		# ramp glitch in, then out
-		tween.tween_method(func(v: float):
-			mat.set_shader_parameter("progress", v)
-			var g: float = 1.0 - abs(v * 2.0 - 1.0)   # peaks mid-transition
-			mat.set_shader_parameter("glitch_amount", g)
-		, from, to, dur)
-	else:
-		tween.tween_method(func(v: float): mat.set_shader_parameter("progress", v), from, to, dur)
-	tween.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+	tween.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+	tween.set_trans(Tween.TRANS_SINE)
+	tween.set_ease(Tween.EASE_IN_OUT)
+	tween.tween_method(func(v: float): mat.set_shader_parameter("progress", v), from, to, maxf(duration, 0.01))
 	await tween.finished

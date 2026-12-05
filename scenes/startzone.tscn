@@ -1133,7 +1133,7 @@ tile_size = Vector2i(100, 100)
 sources/0 = SubResource("TileSetAtlasSource_65ccc")
 sources/1 = SubResource("TileSetAtlasSource_xo828")
 
-[sub_resource type="Image" id="Image_hj6yw"]
+[sub_resource type="Image" id="Image_l71op"]
 data = {
 "data": PackedByteArray("AP8A/wD/AP8A/wD/AP8AAAAAAAAAAAAAAAAAAAD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8B/wH/Af8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAf8B/wH/Af8B/wH/Af8B/wH/Af8B/wH/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAC/wL/Av8C/wL/AAAAAAAAAAAAAAAAAAAAAAAA"),
 "format": "RedGreen",
@@ -1142,8 +1142,8 @@ data = {
 "width": 31
 }
 
-[sub_resource type="ImageTexture" id="ImageTexture_5wb83"]
-image = SubResource("Image_hj6yw")
+[sub_resource type="ImageTexture" id="ImageTexture_u3lvm"]
+image = SubResource("Image_l71op")
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_mm1bc"]
 shader = ExtResource("16_dtnkp")
@@ -1155,7 +1155,7 @@ shader_parameter/wave_height = 6.0
 shader_parameter/wave_length = 120.0
 shader_parameter/depth_range = 600.0
 shader_parameter/glow_size = 400.0
-shader_parameter/cell_data = SubResource("ImageTexture_5wb83")
+shader_parameter/cell_data = SubResource("ImageTexture_u3lvm")
 shader_parameter/grid_origin = Vector2(2200, 1100)
 shader_parameter/cell_size = Vector2(100, 100)
 shader_parameter/grid_size = Vector2i(31, 3)
