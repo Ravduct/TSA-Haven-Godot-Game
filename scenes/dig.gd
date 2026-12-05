@@ -8,8 +8,8 @@ signal fuel_mined(amount: int)
 @export var source_id: int = 0
 
 @export_group("Rules")
-@export var clicks_to_break: int = 4
-@export var fuel_per_block: int = 10
+@export var clicks_to_break: int = 3
+@export var fuel_per_block: int = 2
 @export_range(0.0, 1.0) var fuel_chance: float = 0.45 
 
 @export_group("Crack Overlays")

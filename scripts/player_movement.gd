@@ -2,7 +2,7 @@ extends CharacterBody2D
 	
 @export var speed = 100
 @export var sprint = 150
-@export var air_speed = 10
+@export var air_speed = 11
 @export var current_speed = speed
 @export var speed_modifier = 0
 
@@ -15,7 +15,7 @@ extends CharacterBody2D
 @export var gravity_modifier = 0
 
 @export var friction = 0.8
-@export var air_friction = 0.99
+@export var air_friction = 0.98
 @export var side_friction = 1
 @export var current_friction = friction
 @export var friction_modifier = 0
@@ -201,7 +201,7 @@ func _physics_process(delta: float):
 					speed_modifier = -1000
 				"sticky":
 					tile_type = TileType.STICKY
-					speed_modifier = -100
+					speed_modifier = 10
 					jump_power_modifier = -700
 					if !on_floor: 
 						if on_ceiling:

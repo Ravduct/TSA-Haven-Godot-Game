@@ -11,6 +11,10 @@ extends Sprite2D
 @export var easeSpeed: float = 3.0
 @export var overlayLayer: int = 0
 
+@export_group("Layer Exclusions")
+@export var excludedLayerNames: Array[String] = ["Water", "WaterLayer"]
+@export var excludedLayerGroup: StringName = &"no_jiggle"
+
 @export_group("Texture Settings")
 @export var textureFolder: String = "res://image assets/"
 @export var textureSuffix: String = " texture"
@@ -26,11 +30,6 @@ extends Sprite2D
 @export var groundGrace: float = 0.12
 @export var minJumpSpeed: float = 150.0
 @export var runRippleSpeed: float = 300.0
-
-@export_group("Water Physics")
-@export var swimUpSpeed: float = 150.0
-@export var waterGravityScale: float = 0.3
-@export var waterMaxFallSpeed: float = 100.0
 
 @export_group("Reach")
 @export var reachHops: float = 6.0
@@ -84,11 +83,6 @@ extends Sprite2D
 @export var moveMinSpeed: float = 20.0
 @export var moveVolumeEase: float = 12.0
 @export var moveStopDelay: float = 0.25
-
-@export_group("Audio: Water")
-@export var moltenJelloSound: AudioStream
-@export var waterVolumeDb: float = 0.0
-@export var waterFadeSpeed: float = 2.0
 
 @export_group("Audio: Jump Sounds")
 @export var jump_default: Array[AudioStream] = []
@@ -277,7 +271,6 @@ var layerGrids: Dictionary = {}
 var reachTex: ImageTexture
 var reachKey: String = ""
 
-var waterTileMap: TileMapLayer
 var foregroundTileMap: TileMapLayer
 
 var lastFloorType: String = ""
@@ -299,7 +292,6 @@ var jiggleScale: float = 1.0
 var jumpPlayer: AudioStreamPlayer
 var landPlayer: AudioStreamPlayer
 var movePlayer: AudioStreamPlayer
-var waterPlayer: AudioStreamPlayer
 var moveActive: bool = false
 var moveType: String = ""
 var moveAmount: float = 0.0
@@ -308,9 +300,6 @@ var moveIdleTime: float = 0.0
 var overlay: ColorRect
 var amount: float = 0.0
 var coverageTimer: float = 0.0
-
-var is_in_water: bool = false
-var water_alpha: float = 0.0
 
 func _ready():
 	var node: Node = get_parent()
@@ -326,12 +315,10 @@ func _ready():
 
 	var root := get_tree().current_scene
 	for child in root.find_children("*", "TileMapLayer", true, false):
-		if child is TileMapLayer:
+		if child is TileMapLayer and not isExcluded(child):
 			allLayers.append(child)
 			var name_lower = child.name.to_lower()
-			if "water" in name_lower: 
-				waterTileMap = child
-			elif "fore" in name_lower or child.z_index > 0: 
+			if "fore" in name_lower or child.z_index > 0:
 				foregroundTileMap = child
 
 	if foregroundTileMap != null:
@@ -349,13 +336,23 @@ func _ready():
 	setupMaterialTextures(foregroundMat, true)
 
 	if allLayers.is_empty():
-		push_error("JIGGLE: no TileMapLayers found in the scene!")
+		push_error("JIGGLE: no TileMapLayers found in the scene (excluding excluded layers)!")
 	else:
 		applyMaterialsToLayers()
 		call_deferred("buildAllJiggleGrids")
 
 	setupAudio()
 	buildOverlay()
+
+func isExcluded(layer: TileMapLayer) -> bool:
+	if layer == null:
+		return true
+	if layer.is_in_group(excludedLayerGroup):
+		return true
+	for n in excludedLayerNames:
+		if layer.name.to_lower() == String(n).to_lower():
+			return true
+	return false
 
 func setupMaterialTextures(mat: ShaderMaterial, revealEnabled: bool) -> void:
 	var has_tex_flags: Array[bool] = []
@@ -415,7 +412,6 @@ func buildAllJiggleGrids() -> void:
 		kind_data.resize(rect.size.x * rect.size.y)
 		kind_data.fill(0)
 		
-		# Use Image.set_data instead of looping set_pixel for speed
 		var img := Image.create(rect.size.x, rect.size.y, false, Image.FORMAT_RG8)
 		var typeImg := Image.create(rect.size.x, rect.size.y, false, Image.FORMAT_R8)
 
@@ -460,13 +456,13 @@ func buildAllJiggleGrids() -> void:
 
 func applyMaterialsToLayers() -> void:
 	for layer in allLayers:
-		if layer != null:
-			layer.use_parent_material = false
-			if layer == foregroundTileMap:
-				layer.material = foregroundMat
-			else:
-				# duplicate is already handled in _ready
-				layer.material = baseJiggleMat.duplicate()
+		if isExcluded(layer):
+			continue
+		layer.use_parent_material = false
+		if layer == foregroundTileMap:
+			layer.material = foregroundMat
+		else:
+			layer.material = baseJiggleMat.duplicate()
 
 func buildOverlay() -> void:
 	var canvas := CanvasLayer.new()
@@ -496,7 +492,6 @@ func updateReach(onFloorRaw: bool) -> void:
 		sources.append_array(touchedJigglyCells(layer))
 	if sources.is_empty(): return
 	
-	# Optimization: Only rebuild if we actually stepped on a new cell
 	var parts: Array[String] = []
 	for s in sources: parts.append(str(s.x, ",", s.y))
 	parts.sort()
@@ -587,19 +582,12 @@ func setupAudio() -> void:
 	jumpPlayer = AudioStreamPlayer.new()
 	landPlayer = AudioStreamPlayer.new()
 	movePlayer = AudioStreamPlayer.new()
-	waterPlayer = AudioStreamPlayer.new()
-	add_child(jumpPlayer); add_child(landPlayer); add_child(movePlayer); add_child(waterPlayer)
+	add_child(jumpPlayer); add_child(landPlayer); add_child(movePlayer)
 
 	jumpPlayer.volume_db = jumpVolumeDb
 	landPlayer.volume_db = landVolumeDb
 	movePlayer.volume_db = -80.0
 	movePlayer.finished.connect(onMoveFinished)
-	
-	if moltenJelloSound != null:
-		waterPlayer.stream = makeLoop(moltenJelloSound)
-		waterPlayer.volume_db = -80.0
-		waterPlayer.play()
-		waterPlayer.stream_paused = true
 
 func makeLoop(s: AudioStream) -> AudioStream:
 	var c: AudioStream = s.duplicate() as AudioStream
@@ -694,7 +682,9 @@ func updateFloorType(onFloorRaw: bool) -> void:
 		for i in body.get_slide_collision_count():
 			var c := body.get_slide_collision(i)
 			if c.get_normal().y < -0.5 and c.get_collider() is TileMapLayer:
-				var c_tile = getTileType(c.get_collider() as TileMapLayer, c.get_position() - c.get_normal() * 2.0)
+				var collider_layer := c.get_collider() as TileMapLayer
+				if isExcluded(collider_layer): continue
+				var c_tile = getTileType(collider_layer, c.get_position() - c.get_normal() * 2.0)
 				if c_tile != "": tile = c_tile; found = true; break
 	if not found and onFloorRaw:
 		for layer in allLayers:
@@ -706,32 +696,8 @@ func updateFloorType(onFloorRaw: bool) -> void:
 		lastFloorType = tile
 		lastFloorJiggly = JIGGLE_TILES.has(tile)
 
-func checkWater() -> void:
-	if waterTileMap == null:
-		waterTileMap = get_tree().current_scene.find_child("water", true, false) as TileMapLayer
-		if waterTileMap == null: is_in_water = false; return
-	var check_pos = body.global_position + feetOffset
-	var cell = waterTileMap.local_to_map(waterTileMap.to_local(check_pos))
-	is_in_water = waterTileMap.get_cell_source_id(cell) != -1
-
-func updateWaterAudio(delta: float) -> void:
-	if waterPlayer == null or waterPlayer.stream == null: return
-	var target_alpha = 1.0 if is_in_water else 0.0
-	water_alpha = move_toward(water_alpha, target_alpha, waterFadeSpeed * delta)
-	if water_alpha > 0.01:
-		if waterPlayer.stream_paused: waterPlayer.stream_paused = false
-		waterPlayer.volume_db = linear_to_db(water_alpha) + waterVolumeDb
-	else:
-		if not waterPlayer.stream_paused:
-			waterPlayer.stream_paused = true
-			waterPlayer.volume_db = -80.0
-
 func _physics_process(delta: float):
 	var vel := body.velocity
-	checkWater()
-	if is_in_water:
-		if vel.y > waterMaxFallSpeed: body.velocity.y = move_toward(vel.y, waterMaxFallSpeed, 500 * delta)
-		if Input.is_action_pressed(jumpAction): body.velocity.y = move_toward(body.velocity.y, -swimUpSpeed, 600 * delta)
 
 	var onFloorRaw := body.is_on_floor()
 	landCd = maxf(landCd - delta, 0.0)
@@ -744,7 +710,7 @@ func _physics_process(delta: float):
 	var grounded: bool = groundTimer > 0.0
 
 	var jumped: bool = wasOnFloorRaw and not onFloorRaw and vel.y < -minJumpSpeed and Input.is_action_pressed(jumpAction)
-	if jumped and not is_in_water:
+	if jumped:
 		groundTimer = 0.0; grounded = false
 		playSound(jumpPlayer, "jump", lastFloorType, jumpPitchMin, jumpPitchMax)
 		if lastFloorJiggly:
@@ -752,7 +718,7 @@ func _physics_process(delta: float):
 			addRipple(jumpRipple)
 
 	var landed: bool = grounded and not wasGrounded and absf(prevVelocity.y) > minLandSpeed
-	if landed and not is_in_water:
+	if landed:
 		playSound(landPlayer, "land", lastFloorType, landPitchMin, landPitchMax)
 		if lastFloorJiggly and landCd <= 0.0:
 			landCd = landCooldown; dentPos = body.global_position + feetOffset; radiusScale = 1.0
@@ -762,7 +728,7 @@ func _physics_process(delta: float):
 		addRipple(minf(absf(vel.x) / runRippleSpeed, 1.0) * runRipple * delta)
 
 	wasGrounded = grounded; wasOnFloorRaw = onFloorRaw; prevVelocity = vel
-	updateJelly(delta, grounded); updateMoveSound(delta, grounded, vel.x); updateWaterAudio(delta)
+	updateJelly(delta, grounded); updateMoveSound(delta, grounded, vel.x)
 
 func updateJelly(delta: float, grounded: bool) -> void:
 	if debugAlwaysJiggle: ripple = absf(sin(Time.get_ticks_msec() / 200.0))
@@ -792,7 +758,6 @@ func updateJelly(delta: float, grounded: bool) -> void:
 	var radiusMul: float = maxf(jiggleScale, 0.05)
 
 	if target != null:
-		# Optimization: Calculate the coverage overlay only 5 times a second instead of every frame
 		coverageTimer += delta
 		if coverageTimer >= 0.2:
 			coverageTimer = 0.0
@@ -803,8 +768,10 @@ func updateJelly(delta: float, grounded: bool) -> void:
 
 		var active_mats: Array[ShaderMaterial] = []
 		for layer in allLayers:
+			if isExcluded(layer): continue
 			if layer != null and layer.material is ShaderMaterial: active_mats.append(layer.material)
-		if foregroundTileMap != null and foregroundTileMap.material is ShaderMaterial: active_mats.append(foregroundTileMap.material)
+		if foregroundTileMap != null and not isExcluded(foregroundTileMap) and foregroundTileMap.material is ShaderMaterial:
+			active_mats.append(foregroundTileMap.material)
 
 		for mat in active_mats:
 			mat.set_shader_parameter("playerPos", dentPos)
