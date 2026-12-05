@@ -9,6 +9,7 @@ func _ready() -> void:
 	output = get_node("volumeNum")
 
 	slider.value_changed.connect(change_value)
+	slider.value = AudioServer.get_bus_volume_db(sfx_bus)
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func change_value(value: float) -> void:

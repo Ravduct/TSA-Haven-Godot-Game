@@ -10,7 +10,7 @@ func toggle():
 func _physics_process(_delta: float) -> void:
 	if on:
 		for i in $hitbox.get_overlapping_bodies():
-			i.velocity.y -= 180
+			if i is CharacterBody2D: i.velocity.y -= 180
 
 func _ready():
 	toggle()
