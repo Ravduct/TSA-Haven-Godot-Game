@@ -10,7 +10,10 @@ func spawn_enemy(loc: Vector2, type: String):
 	enemy.show()
 	if type != "physics":
 		enemy.set_script(load("res://scripts/%s_slime.gd" % [type]))
-	get_node("/root/level").add_child.call_deferred(enemy)
+	var level = get_node("/root/level")
+	var mobs = level.get_node_or_null("mobs")
+	var container = mobs if mobs != null else level
+	container.add_child.call_deferred(enemy)
 
 func _ready() -> void:
 	hide()

@@ -17,9 +17,6 @@ func on_hit(node: Node):
 	active = false
 	respawnPoint.position = self.position
 	
-	var checkpoint = owner.get_node("CanvasLayer").get_node("checkpointSaved")
-	checkpoint.checkout()
-	
 	jello.play()
 	
 func on_frame():
