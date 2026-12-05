@@ -1,9 +1,9 @@
-[gd_scene format=4 uid="uid://cpp0t8vwfnms3"]
+[gd_scene format=4 uid="uid://cyu8fu5t2064c"]
 
 [ext_resource type="PackedScene" uid="uid://bowkv52chqd7c" path="res://scenes/parallax_2d.tscn" id="1_dtnkp"]
 [ext_resource type="Script" uid="uid://bthujpgbobrwd" path="res://scripts/player_movement.gd" id="2_nph3f"]
 [ext_resource type="Texture2D" uid="uid://ceah7yejsmjvs" path="res://image assets/sdtro.png" id="3_28ge7"]
-[ext_resource type="Script" uid="uid://bp4trc62xtijb" path="res://scripts/camera.gd" id="4_nph3f"]
+[ext_resource type="Script" uid="uid://c7hgfjcw6cvmv" path="res://scripts/camera.gd" id="4_nph3f"]
 [ext_resource type="AudioStream" uid="uid://bjix07p152xu" path="res://audio/boing3.wav" id="6_e5b7i"]
 [ext_resource type="AudioStream" uid="uid://dgckjeifib5nh" path="res://music/space_adventure.mp3" id="7_g2s1d"]
 [ext_resource type="Script" uid="uid://05cjtwa7fklp" path="res://scripts/checkpoint_saved.gd" id="8_045qh"]
@@ -15,11 +15,17 @@
 [ext_resource type="Script" uid="uid://y6rnx7pyd5pw" path="res://scripts/fade thing.gd" id="15_5wb83"]
 [ext_resource type="Shader" uid="uid://b6ofhjwjmug0a" path="res://shaders/moltenjello.gdshader" id="16_dtnkp"]
 [ext_resource type="Texture2D" uid="uid://8vhv8h576xaj" path="res://image assets/norm.png" id="17_i4u6m"]
-[ext_resource type="Script" uid="uid://p3hr1xg5e04w" path="res://scripts/jiggle_physics.gd" id="18_28ge7"]
+[ext_resource type="Script" uid="uid://bu538ltc5s6cf" path="res://scripts/sprite.gd" id="18_ceexg"]
 [ext_resource type="Script" uid="uid://bt1763tnbx8oo" path="res://scripts/water.gd" id="18_x0j2r"]
 [ext_resource type="Texture2D" uid="uid://c35vdkfinsbsp" path="res://image assets/slime_tileset.png" id="19_ceexg"]
+[ext_resource type="AudioStream" uid="uid://cfqf2t8qho5by" path="res://audio/jelly land.mp3" id="19_e4db7"]
+[ext_resource type="AudioStream" uid="uid://c1w6q1hy0e3v3" path="res://audio/sticky jump.mp3" id="20_m1pml"]
 [ext_resource type="Script" uid="uid://cdary3jmonglf" path="res://scripts/enemy_spawn.gd" id="20_nj3hw"]
+[ext_resource type="Script" uid="uid://57ogvqfy246" path="res://scenes/back to hub.gd" id="21_ceexg"]
 [ext_resource type="Texture2D" uid="uid://2oh1um0mb6ua" path="res://image assets/chillslime.png" id="21_e5b7i"]
+[ext_resource type="AudioStream" uid="uid://din1gm57d5bch" path="res://audio/hit.wav" id="21_l71op"]
+[ext_resource type="AudioStream" uid="uid://cdrqqq0p3w5pc" path="res://audio/sticky land.mp3" id="22_u3lvm"]
+[ext_resource type="AudioStream" uid="uid://dpkrrg4qeormx" path="res://audio/ice land 2.wav" id="23_04175"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_mmx0x"]
 size = Vector2(400, 400)
@@ -1127,7 +1133,7 @@ tile_size = Vector2i(100, 100)
 sources/0 = SubResource("TileSetAtlasSource_65ccc")
 sources/1 = SubResource("TileSetAtlasSource_xo828")
 
-[sub_resource type="Image" id="Image_ceexg"]
+[sub_resource type="Image" id="Image_l71op"]
 data = {
 "data": PackedByteArray("AP8A/wD/AP8A/wD/AP8AAAAAAAAAAAAAAAAAAAD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8B/wH/Af8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAf8B/wH/Af8B/wH/Af8B/wH/Af8B/wH/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAC/wL/Av8C/wL/AAAAAAAAAAAAAAAAAAAAAAAA"),
 "format": "RedGreen",
@@ -1136,8 +1142,8 @@ data = {
 "width": 31
 }
 
-[sub_resource type="ImageTexture" id="ImageTexture_nj3hw"]
-image = SubResource("Image_ceexg")
+[sub_resource type="ImageTexture" id="ImageTexture_u3lvm"]
+image = SubResource("Image_l71op")
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_mm1bc"]
 shader = ExtResource("16_dtnkp")
@@ -1149,7 +1155,7 @@ shader_parameter/wave_height = 6.0
 shader_parameter/wave_length = 120.0
 shader_parameter/depth_range = 600.0
 shader_parameter/glow_size = 400.0
-shader_parameter/cell_data = SubResource("ImageTexture_nj3hw")
+shader_parameter/cell_data = SubResource("ImageTexture_u3lvm")
 shader_parameter/grid_origin = Vector2(2200, 1100)
 shader_parameter/cell_size = Vector2(100, 100)
 shader_parameter/grid_size = Vector2i(31, 3)
@@ -1241,6 +1247,9 @@ size = Vector2(14846, 3657)
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_g2s1d"]
 radius = 28.62
 height = 150.34
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_mti6b"]
+size = Vector2(787.50024, 3276.042)
 
 [node name="level" type="Node2D" unique_id=1801803192]
 
@@ -1437,12 +1446,22 @@ script = ExtResource("2_nph3f")
 material = SubResource("CanvasItemMaterial_e5b7i")
 shape = SubResource("CapsuleShape2D_g2s1d")
 
-[node name="sprite" type="Sprite2D" parent="player/hitbox" unique_id=1785713665]
+[node name="sprite" type="Sprite2D" parent="player/hitbox" unique_id=2127336517]
 position = Vector2(1.9999847, -18.000011)
 scale = Vector2(0.22857147, 0.192)
 texture = ExtResource("3_28ge7")
 flip_h = true
-script = ExtResource("18_28ge7")
+script = ExtResource("18_ceexg")
+overlayScale = 2.9949999999999997
+jump_bouncy = Array[AudioStream]([ExtResource("19_e4db7")])
+jump_extrabouncy = Array[AudioStream]([ExtResource("19_e4db7")])
+jump_sticky = Array[AudioStream]([ExtResource("20_m1pml")])
+jump_ice = Array[AudioStream]([ExtResource("21_l71op")])
+jump_hard = Array[AudioStream]([ExtResource("21_l71op")])
+land_bouncy = Array[AudioStream]([ExtResource("19_e4db7")])
+land_extrabouncy = Array[AudioStream]([ExtResource("19_e4db7")])
+land_sticky = Array[AudioStream]([ExtResource("22_u3lvm")])
+land_hard = Array[AudioStream]([ExtResource("23_04175")])
 
 [node name="camera" type="Camera2D" parent="player" unique_id=1248061405]
 zoom = Vector2(0.5, 0.5)
@@ -1459,3 +1478,13 @@ collision_mask = 4
 [node name="hitbox" type="CollisionShape2D" parent="player/hurtbox" unique_id=1770114425]
 material = SubResource("CanvasItemMaterial_e5b7i")
 shape = SubResource("CapsuleShape2D_g2s1d")
+
+[node name="Area2D" type="Area2D" parent="." unique_id=1763488501]
+position = Vector2(-2438, 968)
+scale = Vector2(0.22857147, 0.192)
+script = ExtResource("21_ceexg")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Area2D" unique_id=143682416]
+position = Vector2(-2887.499, 96.354004)
+scale = Vector2(1, 0.9999998)
+shape = SubResource("RectangleShape2D_mti6b")
