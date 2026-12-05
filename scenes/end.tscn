@@ -10,6 +10,7 @@
 [ext_resource type="Texture2D" uid="uid://bc043ka0qyq50" path="res://image assets/ship whole.png" id="4_oc5t2"]
 [ext_resource type="Texture2D" uid="uid://wibq1wb3nhyr" path="res://image assets/1.png" id="5_ee763"]
 [ext_resource type="Texture2D" uid="uid://335jvy2icfcr" path="res://image assets/green outro planet.png" id="5_njoby"]
+[ext_resource type="Script" uid="uid://bmkpweyxfqka2" path="res://scripts/allow_skip_button.gd" id="6_oc5t2"]
 
 [node name="EndCredis" type="Node2D" unique_id=824481200]
 script = ExtResource("1_8hmjt")
@@ -44,6 +45,16 @@ position = Vector2(-946, 276)
 
 [node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="." unique_id=1922808870]
 stream = ExtResource("3_o5lv4")
+
+[node name="CanvasLayer2" type="CanvasLayer" parent="." unique_id=1498921242]
+layer = 2
+
+[node name="ColorRect" type="ColorRect" parent="CanvasLayer2" unique_id=1264422450]
+modulate = Color(1, 1, 1, 0)
+offset_right = 1186.0
+offset_bottom = 705.0
+color = Color(0, 0, 0, 1)
+script = ExtResource("6_oc5t2")
 
 [node name="CreditsPart" type="Node2D" parent="." unique_id=634790898]
 
@@ -118,18 +129,9 @@ To all of our playtesters, friends.
 Thank you for playing!"
 horizontal_alignment = 1
 
-[node name="back" type="Button" parent="CreditsPart/CanvasLayer" unique_id=321603602]
-offset_top = 573.0
-offset_right = 90.0
-offset_bottom = 648.0
-text = "skip"
+[node name="skip_button" type="Button" parent="CreditsPart/CanvasLayer" unique_id=495292028]
+offset_top = 591.0
+offset_right = 87.0
+offset_bottom = 647.0
+text = "Skip"
 script = ExtResource("4_bvfni")
-
-[node name="CanvasLayer2" type="CanvasLayer" parent="." unique_id=1498921242]
-layer = 2
-
-[node name="ColorRect" type="ColorRect" parent="CanvasLayer2" unique_id=1264422450]
-modulate = Color(1, 1, 1, 0)
-offset_right = 1186.0
-offset_bottom = 705.0
-color = Color(0, 0, 0, 1)
