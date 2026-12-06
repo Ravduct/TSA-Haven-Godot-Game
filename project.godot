@@ -13,6 +13,8 @@ config_version=5
 config/name="TSA-Haven"
 run/main_scene="res://scenes/mainmenu.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
+boot_splash/bg_color=Color(0, 0.047999993, 0.08, 1)
+boot_splash/image="uid://ciwswlolmyko6"
 config/icon="res://icon.svg"
 
 [autoload]

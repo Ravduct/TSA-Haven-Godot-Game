@@ -10,9 +10,13 @@ func _enter_tree() -> void:
 
 	# The containing level provides the player, camera, and background.
 	$"lower ship".player_node = shared_player
+	
+	# Check if the node exists before trying to remove/free it
 	for node in [$player, $backgound, $respawn, $CanvasLayer]:
-		remove_child(node)
-		node.free()
+		if is_instance_valid(node):
+			remove_child(node)
+			node.free()
+			
 	$AudioStreamPlayer.autoplay = false
 	$AudioStreamPlayer.process_mode = Node.PROCESS_MODE_ALWAYS
 	set_process_input(false)
