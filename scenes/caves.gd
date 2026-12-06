@@ -12,8 +12,9 @@ func _enter_tree() -> void:
 	$"lower ship".player_node = shared_player
 	
 	# Check if the node exists before trying to remove/free it
-	for node in [$player, $backgound, $respawn, $CanvasLayer]:
-		if is_instance_valid(node):
+	for path in ["player", "backgound", "respawn", "CanvasLayer"]:
+		var node := get_node_or_null(path)
+		if node != null:
 			remove_child(node)
 			node.free()
 			

@@ -119,23 +119,7 @@ const SOUND_TYPES := ["change", "hurt", "ice", "bouncy", "extrabouncy", "moving"
 const UNIFIED_SHADER := """
 shader_type canvas_item;
 
-uniform vec2 playerPos = vec2(0.0);
-uniform float dentRadius = 300.0;
-uniform float dentSoftness = 0.9;
-uniform float dentPull = 0.15;
-uniform float waveRadius = 500.0;
-uniform float press = 0.0;
-uniform float strength = 0.0;
-uniform float frequency = 25.0;
-uniform float push = 25.0;
-
-uniform sampler2D cellData : filter_nearest;
-uniform sampler2D reachData : filter_nearest;
-uniform vec2 gridOrigin = vec2(0.0);
-uniform vec2 cellSize = vec2(100.0);
-uniform ivec2 gridMin = ivec2(0);
-uniform ivec2 gridSize = ivec2(0);
-uniform float edgeLock = 1.0;
+#include "res://shaders/slime_jiggle.gdshaderinc"
 
 uniform sampler2D typeData : filter_nearest;
 
@@ -162,57 +146,9 @@ uniform bool enableReveal = false;
 
 varying vec2 worldPos;
 
-float cornerWeight(vec2 world) {
-	vec2 q = (world - gridOrigin) / cellSize;
-	ivec2 g = ivec2(round(q));
-	float w = 1.0;
-	float reach = 0.0;
-	bool touchesStatic = false;
-	bool hasJiggly = false;
-	for (int dy = -1; dy <= 0; dy++) {
-		for (int dx = -1; dx <= 0; dx++) {
-			ivec2 c = g + ivec2(dx, dy) - gridMin;
-			if (c.x < 0 || c.y < 0 || c.x >= gridSize.x || c.y >= gridSize.y) {
-				continue;
-			}
-			vec2 d = texelFetch(cellData, c, 0).rg;
-			if (d.g > 0.5) {
-				if (d.r < 0.01) {
-					touchesStatic = true;
-				} else {
-					hasJiggly = true;
-					w = min(w, d.r);
-					reach = max(reach, texelFetch(reachData, c, 0).r);
-				}
-			}
-		}
-	}
-	if (!hasJiggly) {
-		return 0.0;
-	}
-	if (touchesStatic) {
-		return w * reach * (1.0 - edgeLock);
-	}
-	return w * reach;
-}
-
 void vertex() {
-	vec2 world = (MODEL_MATRIX * vec4(VERTEX, 0.0, 1.0)).xy;
-	worldPos = world;
-	float w = cornerWeight(world);
-	vec2 toVert = world - playerPos;
-	float dist = length(toVert);
-	vec2 dir = dist > 0.001 ? toVert / dist : vec2(0.0, 1.0);
-
-	float dentFall = 1.0 - smoothstep(0.0, dentRadius, dist);
-	dentFall = pow(dentFall, dentSoftness);
-	VERTEX.y += press * dentFall * w;
-	VERTEX.x -= toVert.x / dentRadius * press * dentFall * dentPull * w;
-
-	float waveFall = 1.0 - smoothstep(0.0, waveRadius, dist);
-	float wave = sin(TIME * frequency - dist * 0.15);
-	VERTEX += dir * wave * waveFall * strength * push * w;
-	VERTEX.y += waveFall * strength * push * 0.5 * w;
+	worldPos = (MODEL_MATRIX * vec4(VERTEX, 0.0, 1.0)).xy;
+	VERTEX += jiggleOffset(worldPos);
 }
 
 vec3 blendOverlay(vec3 base, vec3 tex) {
@@ -266,7 +202,10 @@ var jiggleShader: Shader
 var baseJiggleMat: ShaderMaterial
 var foregroundMat: ShaderMaterial
 
+const WATER_SHADER := preload("res://shaders/moltenjello.gdshader")
+
 var allLayers: Array[TileMapLayer] = []
+var waterLayers: Array[TileMapLayer] = []
 var layerGrids: Dictionary = {}
 
 var foregroundLayers: Array[TileMapLayer] = []
@@ -312,7 +251,9 @@ func _ready():
 
 	var root := get_tree().current_scene
 	for child in root.find_children("*", "TileMapLayer", true, false):
-		if child is TileMapLayer and not isExcluded(child):
+		if child is TileMapLayer and child.material is ShaderMaterial and child.material.shader == WATER_SHADER:
+			waterLayers.append(child)
+		elif child is TileMapLayer and not isExcluded(child):
 			allLayers.append(child)
 			var name_lower = child.name.to_lower()
 			if child.get_used_rect().has_area() and ("fore" in name_lower or child.z_index > 0):
@@ -383,7 +324,7 @@ func getTileType(layer: TileMapLayer, worldPos: Vector2) -> String:
 	return value if value is String else ""
 
 func deformationSource(layer: TileMapLayer) -> TileMapLayer:
-	if layer.name != &"bg terrain" and layer.name != &"foreground terrain":
+	if layer.name != &"bg terrain" and layer.name != &"foreground terrain" and layer not in waterLayers:
 		return layer
 	var terrain := layer.get_parent().get_node_or_null("terrain") as TileMapLayer
 	if terrain == null or terrain.tile_set == null or not allLayers.has(terrain):
@@ -436,12 +377,13 @@ func buildAllJiggleGrids() -> void:
 		var tilePx := Vector2(layer.tile_set.tile_size)
 		var origin := layer.to_global(layer.map_to_local(Vector2i.ZERO) - tilePx * 0.5)
 
-		for draw_layer in allLayers:
+		for draw_layer in allLayers + waterLayers:
 			if draw_layer.tile_set == null or deformationSource(draw_layer) != layer:
 				continue
 			var mat := draw_layer.material as ShaderMaterial
 			mat.set_shader_parameter("cellData", gridTex)
-			mat.set_shader_parameter("typeData", typeTex)
+			if draw_layer not in waterLayers:
+				mat.set_shader_parameter("typeData", typeTex)
 			mat.set_shader_parameter("reachData", reach_tex)
 			mat.set_shader_parameter("gridOrigin", origin)
 			mat.set_shader_parameter("cellSize", tilePx * layer.global_scale)
@@ -768,8 +710,7 @@ func updateJelly(delta: float, grounded: bool) -> void:
 
 	if target != null:
 		var active_mats: Array[ShaderMaterial] = []
-		for layer in allLayers:
-			if isExcluded(layer): continue
+		for layer in allLayers + waterLayers:
 			if layer != null and layer.material is ShaderMaterial: active_mats.append(layer.material)
 
 		for mat in active_mats:

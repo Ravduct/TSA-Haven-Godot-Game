@@ -7,9 +7,10 @@
 [ext_resource type="Texture2D" uid="uid://cr170c4n0lrnr" path="res://image assets/the_black_desert_planet.png" id="3_ovs12"]
 [ext_resource type="Script" uid="uid://dqeators6lse5" path="res://scripts/outro_skip.gd" id="4_bvfni"]
 [ext_resource type="Texture2D" uid="uid://32mmnak460u2" path="res://image assets/terrain2.png" id="4_o5lv4"]
-[ext_resource type="Texture2D" uid="uid://bc043ka0qyq50" path="res://image assets/ship whole.png" id="4_oc5t2"]
 [ext_resource type="Texture2D" uid="uid://wibq1wb3nhyr" path="res://image assets/1.png" id="5_ee763"]
 [ext_resource type="Texture2D" uid="uid://335jvy2icfcr" path="res://image assets/green outro planet.png" id="5_njoby"]
+[ext_resource type="Texture2D" uid="uid://bh6k1kjhonyeo" path="res://image assets/universe.png" id="5_sf0ys"]
+[ext_resource type="Texture2D" uid="uid://dxarr7wvi1mjl" path="res://image assets/ship whole with fire.png" id="5_stj65"]
 [ext_resource type="Script" uid="uid://bmkpweyxfqka2" path="res://scripts/allow_skip_button.gd" id="6_oc5t2"]
 
 [node name="EndCredis" type="Node2D" unique_id=824481200]
@@ -17,12 +18,12 @@ script = ExtResource("1_8hmjt")
 
 [node name="Intro" type="Node2D" parent="." unique_id=258469293]
 
-[node name="background" type="ColorRect" parent="Intro" unique_id=706910387]
-offset_left = -3105.0
-offset_top = -1494.0
-offset_right = 3350.0
-offset_bottom = 705.0
-color = Color(0, 0, 0, 1)
+[node name="TextureRect" type="TextureRect" parent="Intro" unique_id=474529696]
+offset_left = -2061.0
+offset_top = -1810.0
+offset_right = 2019.0
+offset_bottom = 485.0
+texture = ExtResource("5_sf0ys")
 
 [node name="SpaceBG" type="Sprite2D" parent="Intro" unique_id=250972674]
 
@@ -38,7 +39,7 @@ texture = ExtResource("5_njoby")
 [node name="Rocket" type="Sprite2D" parent="Intro" unique_id=1302623696]
 position = Vector2(-947.00006, 281.00003)
 scale = Vector2(0.2, 0.2)
-texture = ExtResource("4_oc5t2")
+texture = ExtResource("5_stj65")
 
 [node name="IntroCamera" type="Camera2D" parent="Intro" unique_id=1435344758]
 position = Vector2(-946, 276)
@@ -97,7 +98,7 @@ offset_bottom = 2609.0
 theme_override_constants/paragraph_separation = 10
 theme_override_font_sizes/normal_font_size = 30
 bbcode_enabled = true
-text = "[b][font_size=50]CORE DEVELOPMENT TEAM:[/font_size][/b]
+text = "[b][font_size=50]CORE DEVELOPMENT TEAM[/font_size][/b]
 
 [b][font_size=40]Kyle Nham (koyleboy)[/font_size][/b]
 Lead Systems Scripter
@@ -128,6 +129,14 @@ Reworked, improved, and expanded on over 2 weeks.
 [b][font_size=50]SPECIAL THANKS[/font_size][/b]
 To all of our playtesters, friends.
 To Hack Club for hosted these Events
+
+
+
+
+
+
+
+
 
 [i][font_size=35]Thank you for playing!"
 horizontal_alignment = 1

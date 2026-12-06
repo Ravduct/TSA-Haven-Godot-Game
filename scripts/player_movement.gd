@@ -1,4 +1,13 @@
-extends CharacterBody2D 
+extends CharacterBody2D
+
+const WATER_DAMAGE := 2.0
+const WATER_DAMAGE_INTERVAL := 1.0
+const WATER_SINK_SPEED := 45.0
+const WATER_SWIM_SPEED := 380.0
+const WATER_HORIZONTAL_SPEED := 190.0
+const WATER_EXIT_SPEED := 680.0
+const WATER_DIVE_SPEED := 180.0
+const WATER_ACCELERATION := 1200.0
 
 @export var speed = 100
 @export var sprint = 150
@@ -53,6 +62,9 @@ var walk_cycle: float = 0.0
 var base_body_pos: Vector2
 var base_head_pos: Vector2
 
+@onready var water_layers := get_tree().current_scene.find_children("water", "TileMapLayer", true, false)
+var water_damage_elapsed := 0.0
+var water_surface_y := -INF
 var is_in_water: bool = false
 var facing_right: bool = true
 
@@ -61,6 +73,8 @@ var time_since_move: float = 0.0
 var base_head_rotation: float = 0.0
 
 func respawn():
+	water_damage_elapsed = 0.0
+	water_surface_y = -INF
 	global_position = respawnNode.global_position
 	health = 100
 
@@ -118,12 +132,36 @@ func _ready():
 		base_head_pos = head_sprite.position
 		base_head_rotation = head_sprite.rotation_degrees
 
-func _physics_process(delta: float):
+func update_water(delta: float) -> void:
 	is_in_water = false
-	for body in $hurtbox.get_overlapping_bodies():
-		if body is TileMapLayer && body.name == "water":
+	water_surface_y = -INF
+	for node in water_layers:
+		var layer := node as TileMapLayer
+		var cell := layer.local_to_map(layer.to_local(global_position))
+		if layer.get_cell_source_id(cell) != -1:
 			is_in_water = true
+			if layer.get_cell_source_id(cell + Vector2i.UP) == -1:
+				var surface := layer.map_to_local(cell) - Vector2(0, layer.tile_set.tile_size.y * 0.5)
+				water_surface_y = layer.to_global(surface).y
 			break
+
+	if not is_in_water:
+		water_damage_elapsed = 0.0
+		return
+
+	water_damage_elapsed += delta
+	if water_damage_elapsed >= WATER_DAMAGE_INTERVAL:
+		water_damage_elapsed -= WATER_DAMAGE_INTERVAL
+		health = maxf(health - WATER_DAMAGE, 0.0)
+
+func _physics_process(delta: float):
+	if Input.is_action_just_pressed("respawn"):
+		respawn()
+		return
+
+	var jump_held := Input.is_action_pressed("jump")
+	var previous_surface_y := water_surface_y
+	update_water(delta)
 
 	if !on_floor:
 		current_friction = air_friction
@@ -147,29 +185,27 @@ func _physics_process(delta: float):
 	var dir = int(Input.is_action_pressed("right")) - int(Input.is_action_pressed("left"))
 	
 	if is_in_water:
-		velocity.x += (current_speed * 0.5) * dir
-		velocity.x *= 0.85 
-		velocity.y += (current_gravity * 0.2) * delta
-		
-		if Input.is_action_pressed("jump"):
-			velocity.y -= (current_jump_power * 0.4) * delta
-			velocity.y = max(velocity.y, -200) 
-			
-		if on_floor and Input.is_action_just_pressed("jump"):
-			velocity.y -= current_jump_power 
-			velocity.y -= current_jump_power * 0.5 
+		velocity.x = move_toward(velocity.x, WATER_HORIZONTAL_SPEED * dir, WATER_ACCELERATION * delta)
+		var target_velocity_y := WATER_SINK_SPEED
+		if jump_held:
+			target_velocity_y = -WATER_SWIM_SPEED
+		elif Input.is_action_pressed("down"):
+			target_velocity_y = WATER_DIVE_SPEED
+		velocity.y = move_toward(velocity.y, target_velocity_y, WATER_ACCELERATION * delta)
 	else:
 		velocity.x += current_speed * dir
 		velocity.x *= current_friction
 		
-		if (on_floor || (on_ceiling && stuck_to_ceiling) || side_friction == 0.5) && Input.is_action_pressed("jump"):
+		if jump_held and global_position.y <= previous_surface_y and velocity.y < 0.0:
+			velocity.y = minf(velocity.y, -WATER_EXIT_SPEED)
+		elif (on_floor || (on_ceiling && stuck_to_ceiling) || side_friction == 0.5) && jump_held:
 			velocity.y -= current_jump_power
 		else:
 			velocity.y += current_gravity * delta
 			
 	velocity.y *= side_friction
 	
-	if stuck_to_ceiling:
+	if stuck_to_ceiling and jump_held:
 		velocity.y -= 20
 	
 	var last_v = velocity
@@ -243,7 +279,7 @@ func _physics_process(delta: float):
 					jump_power_modifier = -700
 					if !on_floor: 
 						if on_ceiling:
-							stuck_to_ceiling = true
+							stuck_to_ceiling = jump_held
 							friction_modifier = -0.1
 						if hori:
 							side_friction = 0.5

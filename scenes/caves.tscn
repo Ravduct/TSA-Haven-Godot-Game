@@ -18,6 +18,7 @@
 [ext_resource type="Texture2D" uid="uid://2oh1um0mb6ua" path="res://image assets/chillslime.png" id="14_hmdi3"]
 [ext_resource type="Texture2D" uid="uid://8vhv8h576xaj" path="res://image assets/norm.png" id="16_053c6"]
 [ext_resource type="Script" uid="uid://bt1763tnbx8oo" path="res://scripts/water.gd" id="17_3ueme"]
+[ext_resource type="Shader" uid="uid://b6ofhjwjmug0a" path="res://shaders/moltenjello.gdshader" id="17_water"]
 [ext_resource type="Script" uid="uid://c7hgfjcw6cvmv" path="res://scripts/camera.gd" id="17_uuf7v"]
 [ext_resource type="AudioStream" uid="uid://cfqf2t8qho5by" path="res://audio/jelly land.mp3" id="20_5k7th"]
 [ext_resource type="AudioStream" uid="uid://cdrqqq0p3w5pc" path="res://audio/sticky land.mp3" id="21_1dftx"]
@@ -1326,131 +1327,6 @@ custom_data_layer_0/type = 4
 sources/0 = SubResource("TileSetAtlasSource_65ccc")
 sources/1 = SubResource("TileSetAtlasSource_xo828")
 
-[sub_resource type="Shader" id="Shader_k0thm"]
-code = "shader_type canvas_item;
-
-uniform vec4 base_teal : source_color = vec4(0.05, 0.65, 0.6, 0.85);
-uniform vec4 deep_teal : source_color = vec4(0.02, 0.35, 0.45, 0.92);
-uniform vec4 soft_glow : source_color = vec4(0.45, 0.95, 0.85, 1.0);
-
-uniform float wobble_speed : hint_range(0.5, 5.0) = 1.6;
-uniform float wave_height : hint_range(0.0, 30.0) = 6.0;
-uniform float wave_length : hint_range(20.0, 600.0) = 120.0;
-uniform float depth_range : hint_range(50.0, 3000.0) = 600.0;
-uniform float glow_size : hint_range(100.0, 1500.0) = 400.0;
-
-uniform sampler2D cell_data : filter_nearest;
-uniform vec2 grid_origin = vec2(0.0);
-uniform vec2 cell_size = vec2(100.0);
-uniform ivec2 grid_size = ivec2(0);
-
-uniform vec2 playerPos = vec2(0.0);
-uniform float dentRadius = 600.0;
-uniform float dentSoftness = 0.4;
-uniform float dentPull = 0.15;
-uniform float waveRadius = 500.0;
-uniform float press = 0.0;
-uniform float strength = 0.0;
-uniform float frequency = 90.0;
-uniform float push = 25.0;
-
-uniform sampler2D cornerData : filter_nearest;
-uniform vec2 gridOrigin = vec2(0.0);
-uniform vec2 cellSize = vec2(100.0);
-uniform ivec2 gridMin = ivec2(0);
-uniform ivec2 gridSize = ivec2(0);
-
-varying vec2 world_pos;
-
-void vertex() {
-	vec2 world = (MODEL_MATRIX * vec4(VERTEX, 0.0, 1.0)).xy;
-	world_pos = world;
-
-	if (press == 0.0 && strength == 0.0) {
-	}
-
-	ivec2 corner = ivec2(round((world - gridOrigin) / cellSize)) - gridMin;
-	if (corner.x < 0 || corner.y < 0 || corner.x > gridSize.x || corner.y > gridSize.y) {
-	}
-
-	vec2 info = texelFetch(cornerData, corner, 0).rg;
-	float w = info.r * info.g;
-	if (w <= 0.0005) {
-	}
-
-	vec2 toVert = world - playerPos;
-	float dist = length(toVert);
-	vec2 dir = dist > 0.001 ? toVert / dist : vec2(0.0, 1.0);
-
-	float dentFall = 1.0 - smoothstep(0.0, dentRadius, dist);
-	dentFall = pow(dentFall, dentSoftness);
-	VERTEX.y += press * dentFall * w;
-	VERTEX.x -= toVert.x / dentRadius * press * dentFall * dentPull * w;
-
-	float waveFall = 1.0 - smoothstep(0.0, waveRadius, dist);
-	float wave = sin(TIME * frequency - dist * 0.15);
-	VERTEX += dir * wave * waveFall * strength * push * w;
-	VERTEX.y += waveFall * strength * push * 0.5 * w;
-}
-
-vec2 cell_info(ivec2 c) {
-	if (c.x < 0 || c.y < 0 || c.x >= grid_size.x || c.y >= grid_size.y) {
-		return vec2(0.0);
-	}
-	return texelFetch(cell_data, c, 0).rg;
-}
-
-float hash21(vec2 p) {
-	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
-}
-
-void fragment() {
-	vec2 grid = (world_pos - grid_origin) / cell_size;
-	ivec2 cell = ivec2(floor(grid));
-	vec2 f = fract(grid);
-
-	float cells_above = floor(cell_info(cell).r * 255.0 + 0.5);
-	bool is_surface = cell_info(cell + ivec2(0, -1)).g < 0.5;
-	float px_in_cell = f.y * cell_size.y;
-
-	float top_wave = sin(world_pos.x / wave_length + TIME * wobble_speed) * wave_height;
-	top_wave += sin(world_pos.x / (wave_length * 1.7) - TIME * (wobble_speed * 0.7)) * (wave_height * 0.5);
-	float surface_cut = wave_height * 2.0 + top_wave;
-
-	if (is_surface && px_in_cell < surface_cut) {
-		discard;
-	}
-
-	float depth_px = max(cells_above * cell_size.y + px_in_cell - surface_cut, 0.0);
-	float depth = clamp(depth_px / depth_range, 0.0, 1.0);
-
-	vec2 p = world_pos / glow_size;
-	p += vec2(sin(p.y * 4.0 + TIME * wobble_speed), cos(p.x * 4.0 - TIME * wobble_speed)) * 0.03;
-
-	vec2 id = floor(p);
-	vec2 q = fract(p);
-	float glow = 0.0;
-	for (int oy = -1; oy <= 1; oy++) {
-		for (int ox = -1; ox <= 1; ox++) {
-			vec2 o = vec2(float(ox), float(oy));
-			vec2 cid = id + o;
-			float h1 = hash21(cid) * 6.2831;
-			float h2 = hash21(cid + 17.0) * 6.2831;
-			vec2 c1 = o + vec2(0.35 + sin(TIME * 0.8 + h1) * 0.1, 0.45 + cos(TIME * 0.6 + h1) * 0.1);
-			vec2 c2 = o + vec2(0.7 + cos(TIME * 0.7 + h2) * 0.1, 0.6 + sin(TIME * 0.9 + h2) * 0.1);
-			glow += smoothstep(0.45, 0.05, length(q - c1)) * 0.35;
-			glow += smoothstep(0.4, 0.05, length(q - c2)) * 0.25;
-		}
-	}
-	glow = min(glow, 1.0);
-
-	vec4 color = mix(base_teal, deep_teal, depth);
-	color.rgb = mix(color.rgb, soft_glow.rgb, glow);
-
-	COLOR = color;
-}
-"
-
 [sub_resource type="Image" id="Image_xgqua"]
 data = {
 "data": PackedByteArray("AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD/AAAA/wAAAP8AAAD/AAAA/wAAAP8AAAD/AAAA/wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD/AP8A/wD/AP8A/wD/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH/Af8B/wH/Af8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAv8C/wL/Av8C/wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP/A/8D/wP/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAT/BP8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAf8B/wH/Af8B/wH/Af8B/wH/Af8B/wH/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAv8C/wL/Av8C/wL/Av8C/wL/Av8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD/wP/A/8D/wAAA/8D/wP/A/8D/wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAT/BP8E/wT/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAX/Bf8="),
@@ -1463,20 +1339,9 @@ data = {
 [sub_resource type="ImageTexture" id="ImageTexture_i1hfx"]
 image = SubResource("Image_xgqua")
 
-[sub_resource type="Image" id="Image_7l0il"]
-data = {
-"data": PackedByteArray("AAAAAAAAAAAAAAAAAAAAAAAAAAAAAP//AAD//wAA//8AAP//AAD//wAA//8AAP//AAD//wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP//////////////////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP////////////8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/////////////wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP//////////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP////8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD//////////////////////////////////wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA////////////////////////////////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA//////////////////////////8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD//////////wAA/////////////wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP//////////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP////8="),
-"format": "RedGreen",
-"height": 13,
-"mipmaps": false,
-"width": 43
-}
-
-[sub_resource type="ImageTexture" id="ImageTexture_ikli5"]
-image = SubResource("Image_7l0il")
-
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_mm1bc"]
-shader = SubResource("Shader_k0thm")
+resource_local_to_scene = true
+shader = ExtResource("17_water")
 shader_parameter/base_teal = Color(1, 0.20080817, 0.32045215, 0.8509804)
 shader_parameter/deep_teal = Color(0.49974394, 0.22696239, 0, 0.92156863)
 shader_parameter/soft_glow = Color(0.9682978, 0.7983021, 0.8085632, 1)
@@ -1489,20 +1354,6 @@ shader_parameter/cell_data = SubResource("ImageTexture_i1hfx")
 shader_parameter/grid_origin = Vector2(3100, 1900)
 shader_parameter/cell_size = Vector2(100, 100)
 shader_parameter/grid_size = Vector2i(43, 13)
-shader_parameter/playerPos = Vector2(0, 0)
-shader_parameter/dentRadius = 300.0
-shader_parameter/dentSoftness = 0.9
-shader_parameter/dentPull = 0.15
-shader_parameter/waveRadius = 500.0
-shader_parameter/press = 0.0
-shader_parameter/strength = 0.0
-shader_parameter/frequency = 25.0
-shader_parameter/push = 25.0
-shader_parameter/cornerData = SubResource("ImageTexture_ikli5")
-shader_parameter/gridOrigin = Vector2(3100, 1900)
-shader_parameter/cellSize = Vector2(100, 100)
-shader_parameter/gridMin = Vector2i(31, 19)
-shader_parameter/gridSize = Vector2i(43, 13)
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_bs4pw"]
 texture = ExtResource("16_053c6")

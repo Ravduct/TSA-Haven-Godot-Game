@@ -1,6 +1,7 @@
 extends Area2D
 
 @export var launch_sprite: Sprite2D
+@export var dog: Sprite2D
 
 var player: CharacterBody2D
 var finishing := false
@@ -17,9 +18,11 @@ func enter(body: Node2D) -> void:
 
 func finish() -> void:
 	var launch_origin := Vector2.ZERO
+	var idle_texture: Texture2D
+	var dog_was_visible := dog != null and dog.visible
 	if launch_sprite != null:
 		launch_origin = launch_sprite.global_position
-		player.hide()
+		idle_texture = launch_sprite.texture
 		await play_launch()
 
 	var error := get_tree().change_scene_to_file("res://scenes/end.tscn")
@@ -27,14 +30,20 @@ func finish() -> void:
 		finishing = false
 		if launch_sprite != null:
 			launch_sprite.global_position = launch_origin
+			launch_sprite.texture = idle_texture
 			player.show()
 			player.set_physics_process(true)
+			if dog != null:
+				dog.visible = dog_was_visible
 		push_error("Could not open the end scene: %s" % error_string(error))
 
 func play_launch() -> void:
+	launch_sprite.texture = preload("res://image assets/ship whole with fire.png")
 	player.velocity = Vector2.ZERO
 	player.set_physics_process(false)
 	player.hide()
+	if dog != null:
+		dog.hide()
 
 	while true:
 		var view := get_viewport().get_canvas_transform().affine_inverse() * get_viewport_rect()
