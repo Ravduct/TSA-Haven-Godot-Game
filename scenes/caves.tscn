@@ -18,8 +18,8 @@
 [ext_resource type="Texture2D" uid="uid://2oh1um0mb6ua" path="res://image assets/chillslime.png" id="14_hmdi3"]
 [ext_resource type="Texture2D" uid="uid://8vhv8h576xaj" path="res://image assets/norm.png" id="16_053c6"]
 [ext_resource type="Script" uid="uid://bt1763tnbx8oo" path="res://scripts/water.gd" id="17_3ueme"]
-[ext_resource type="Shader" uid="uid://b6ofhjwjmug0a" path="res://shaders/moltenjello.gdshader" id="17_water"]
 [ext_resource type="Script" uid="uid://c7hgfjcw6cvmv" path="res://scripts/camera.gd" id="17_uuf7v"]
+[ext_resource type="Shader" uid="uid://b6ofhjwjmug0a" path="res://shaders/moltenjello.gdshader" id="17_water"]
 [ext_resource type="AudioStream" uid="uid://cfqf2t8qho5by" path="res://audio/jelly land.mp3" id="20_5k7th"]
 [ext_resource type="AudioStream" uid="uid://cdrqqq0p3w5pc" path="res://audio/sticky land.mp3" id="21_1dftx"]
 [ext_resource type="AudioStream" uid="uid://c1w6q1hy0e3v3" path="res://audio/sticky jump.mp3" id="22_ikli5"]
@@ -1327,7 +1327,7 @@ custom_data_layer_0/type = 4
 sources/0 = SubResource("TileSetAtlasSource_65ccc")
 sources/1 = SubResource("TileSetAtlasSource_xo828")
 
-[sub_resource type="Image" id="Image_xgqua"]
+[sub_resource type="Image" id="Image_i1hfx"]
 data = {
 "data": PackedByteArray("AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD/AAAA/wAAAP8AAAD/AAAA/wAAAP8AAAD/AAAA/wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD/AP8A/wD/AP8A/wD/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH/Af8B/wH/Af8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAv8C/wL/Av8C/wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP/A/8D/wP/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAT/BP8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAf8B/wH/Af8B/wH/Af8B/wH/Af8B/wH/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAv8C/wL/Av8C/wL/Av8C/wL/Av8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD/wP/A/8D/wAAA/8D/wP/A/8D/wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAT/BP8E/wT/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAX/Bf8="),
 "format": "RedGreen",
@@ -1336,12 +1336,26 @@ data = {
 "width": 43
 }
 
-[sub_resource type="ImageTexture" id="ImageTexture_i1hfx"]
-image = SubResource("Image_xgqua")
+[sub_resource type="ImageTexture" id="ImageTexture_7l0il"]
+image = SubResource("Image_i1hfx")
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_mm1bc"]
 resource_local_to_scene = true
 shader = ExtResource("17_water")
+shader_parameter/playerPos = Vector2(0, 0)
+shader_parameter/dentRadius = 300.0
+shader_parameter/dentSoftness = 0.9
+shader_parameter/dentPull = 0.15
+shader_parameter/waveRadius = 500.0
+shader_parameter/press = 0.0
+shader_parameter/strength = 0.0
+shader_parameter/frequency = 25.0
+shader_parameter/push = 25.0
+shader_parameter/gridOrigin = Vector2(0, 0)
+shader_parameter/cellSize = Vector2(100, 100)
+shader_parameter/gridMin = Vector2i(0, 0)
+shader_parameter/gridSize = Vector2i(0, 0)
+shader_parameter/edgeLock = 1.0
 shader_parameter/base_teal = Color(1, 0.20080817, 0.32045215, 0.8509804)
 shader_parameter/deep_teal = Color(0.49974394, 0.22696239, 0, 0.92156863)
 shader_parameter/soft_glow = Color(0.9682978, 0.7983021, 0.8085632, 1)
@@ -1350,7 +1364,7 @@ shader_parameter/wave_height = 6.0
 shader_parameter/wave_length = 120.0
 shader_parameter/depth_range = 600.0
 shader_parameter/glow_size = 400.0
-shader_parameter/cell_data = SubResource("ImageTexture_i1hfx")
+shader_parameter/cell_data = SubResource("ImageTexture_7l0il")
 shader_parameter/grid_origin = Vector2(3100, 1900)
 shader_parameter/cell_size = Vector2(100, 100)
 shader_parameter/grid_size = Vector2i(43, 13)
@@ -1454,6 +1468,7 @@ position = Vector2(-4473, 855)
 
 [node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="." unique_id=770117665]
 stream = ExtResource("38_cave_music")
+volume_db = -5.0
 autoplay = true
 bus = &"Music"
 parameters/looping = true
