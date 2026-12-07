@@ -2,13 +2,15 @@
 
 [ext_resource type="Texture2D" uid="uid://bckxn8qwqif7k" path="res://image assets/sky.png" id="1_ut440"]
 [ext_resource type="Texture2D" uid="uid://dyg53ewc423mt" path="res://image assets/jello mountains.png" id="2_ut440"]
+[ext_resource type="Script" uid="uid://s8fihkdkgtyf" path="res://scripts/parallax_repeats.gd" id="3_repeats"]
 
 [node name="backgound" type="Parallax2D" unique_id=1550976510]
 scale = Vector2(1.7, 1.7)
 scroll_scale = Vector2(0.35, 0.35)
 scroll_offset = Vector2(0, -300)
 repeat_size = Vector2(2324, 0)
-repeat_times = 100
+repeat_times = 20
+script = ExtResource("3_repeats")
 metadata/_edit_vertical_guides_ = [-1065.0]
 
 [node name="sky" type="Sprite2D" parent="." unique_id=1621335446]

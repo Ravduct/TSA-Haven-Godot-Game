@@ -1,5 +1,7 @@
 shader_type canvas_item;
 
+#include "res://shaders/slime_jiggle.gdshaderinc"
+
 uniform vec4 base_teal : source_color = vec4(0.05, 0.65, 0.6, 0.85);
 uniform vec4 deep_teal : source_color = vec4(0.02, 0.35, 0.45, 0.92);
 uniform vec4 soft_glow : source_color = vec4(0.45, 0.95, 0.85, 1.0);
@@ -19,6 +21,7 @@ varying vec2 world_pos;
 
 void vertex() {
 	world_pos = (MODEL_MATRIX * vec4(VERTEX, 0.0, 1.0)).xy;
+	VERTEX += jiggleOffset(world_pos);
 }
 
 vec2 cell_info(ivec2 c) {

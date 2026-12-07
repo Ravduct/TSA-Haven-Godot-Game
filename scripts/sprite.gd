@@ -119,23 +119,7 @@ const SOUND_TYPES := ["change", "hurt", "ice", "bouncy", "extrabouncy", "moving"
 const UNIFIED_SHADER := """
 shader_type canvas_item;
 
-uniform vec2 playerPos = vec2(0.0);
-uniform float dentRadius = 300.0;
-uniform float dentSoftness = 0.9;
-uniform float dentPull = 0.15;
-uniform float waveRadius = 500.0;
-uniform float press = 0.0;
-uniform float strength = 0.0;
-uniform float frequency = 25.0;
-uniform float push = 25.0;
-
-uniform sampler2D cellData : filter_nearest;
-uniform sampler2D reachData : filter_nearest;
-uniform vec2 gridOrigin = vec2(0.0);
-uniform vec2 cellSize = vec2(100.0);
-uniform ivec2 gridMin = ivec2(0);
-uniform ivec2 gridSize = ivec2(0);
-uniform float edgeLock = 1.0;
+#include "res://shaders/slime_jiggle.gdshaderinc"
 
 uniform sampler2D typeData : filter_nearest;
 
@@ -162,57 +146,9 @@ uniform bool enableReveal = false;
 
 varying vec2 worldPos;
 
-float cornerWeight(vec2 world) {
-	vec2 q = (world - gridOrigin) / cellSize;
-	ivec2 g = ivec2(round(q));
-	float w = 1.0;
-	float reach = 0.0;
-	bool touchesStatic = false;
-	bool hasJiggly = false;
-	for (int dy = -1; dy <= 0; dy++) {
-		for (int dx = -1; dx <= 0; dx++) {
-			ivec2 c = g + ivec2(dx, dy) - gridMin;
-			if (c.x < 0 || c.y < 0 || c.x >= gridSize.x || c.y >= gridSize.y) {
-				continue;
-			}
-			vec2 d = texelFetch(cellData, c, 0).rg;
-			if (d.g > 0.5) {
-				if (d.r < 0.01) {
-					touchesStatic = true;
-				} else {
-					hasJiggly = true;
-					w = min(w, d.r);
-					reach = max(reach, texelFetch(reachData, c, 0).r);
-				}
-			}
-		}
-	}
-	if (!hasJiggly) {
-		return 0.0;
-	}
-	if (touchesStatic) {
-		return w * reach * (1.0 - edgeLock);
-	}
-	return w * reach;
-}
-
 void vertex() {
-	vec2 world = (MODEL_MATRIX * vec4(VERTEX, 0.0, 1.0)).xy;
-	worldPos = world;
-	float w = cornerWeight(world);
-	vec2 toVert = world - playerPos;
-	float dist = length(toVert);
-	vec2 dir = dist > 0.001 ? toVert / dist : vec2(0.0, 1.0);
-
-	float dentFall = 1.0 - smoothstep(0.0, dentRadius, dist);
-	dentFall = pow(dentFall, dentSoftness);
-	VERTEX.y += press * dentFall * w;
-	VERTEX.x -= toVert.x / dentRadius * press * dentFall * dentPull * w;
-
-	float waveFall = 1.0 - smoothstep(0.0, waveRadius, dist);
-	float wave = sin(TIME * frequency - dist * 0.15);
-	VERTEX += dir * wave * waveFall * strength * push * w;
-	VERTEX.y += waveFall * strength * push * 0.5 * w;
+	worldPos = (MODEL_MATRIX * vec4(VERTEX, 0.0, 1.0)).xy;
+	VERTEX += jiggleOffset(worldPos);
 }
 
 vec3 blendOverlay(vec3 base, vec3 tex) {
@@ -266,12 +202,13 @@ var jiggleShader: Shader
 var baseJiggleMat: ShaderMaterial
 var foregroundMat: ShaderMaterial
 
-var allLayers: Array[TileMapLayer] = []
-var layerGrids: Dictionary = {}
-var reachTex: ImageTexture
-var reachKey: String = ""
+const WATER_SHADER := preload("res://shaders/moltenjello.gdshader")
 
-var foregroundTileMap: TileMapLayer
+var allLayers: Array[TileMapLayer] = []
+var waterLayers: Array[TileMapLayer] = []
+var layerGrids: Dictionary = {}
+
+var foregroundLayers: Array[TileMapLayer] = []
 
 var lastFloorType: String = ""
 var lastFloorJiggly: bool = false
@@ -299,7 +236,6 @@ var moveIdleTime: float = 0.0
 
 var overlay: ColorRect
 var amount: float = 0.0
-var coverageTimer: float = 0.0
 
 func _ready():
 	var node: Node = get_parent()
@@ -315,14 +251,14 @@ func _ready():
 
 	var root := get_tree().current_scene
 	for child in root.find_children("*", "TileMapLayer", true, false):
-		if child is TileMapLayer and not isExcluded(child):
+		if child is TileMapLayer and child.material is ShaderMaterial and child.material.shader == WATER_SHADER:
+			waterLayers.append(child)
+		elif child is TileMapLayer and not isExcluded(child):
 			allLayers.append(child)
 			var name_lower = child.name.to_lower()
-			if "fore" in name_lower or child.z_index > 0:
-				foregroundTileMap = child
-
-	if foregroundTileMap != null:
-		foregroundTileMap.z_index = frontZ
+			if child.get_used_rect().has_area() and ("fore" in name_lower or child.z_index > 0):
+				foregroundLayers.append(child)
+				child.z_index = frontZ
 
 	jiggleShader = Shader.new()
 	jiggleShader.code = UNIFIED_SHADER
@@ -387,23 +323,21 @@ func getTileType(layer: TileMapLayer, worldPos: Vector2) -> String:
 	var value = data.get_custom_data("type")
 	return value if value is String else ""
 
+func deformationSource(layer: TileMapLayer) -> TileMapLayer:
+	if layer.name != &"bg terrain" and layer.name != &"foreground terrain" and layer not in waterLayers:
+		return layer
+	var terrain := layer.get_parent().get_node_or_null("terrain") as TileMapLayer
+	if terrain == null or terrain.tile_set == null or not allLayers.has(terrain):
+		return layer
+	if layer.global_transform == terrain.global_transform and layer.tile_set.tile_size == terrain.tile_set.tile_size:
+		return terrain
+	return layer
+
 func buildAllJiggleGrids() -> void:
 	layerGrids.clear()
-	var max_w := 100
-	var max_h := 100
-	for layer in allLayers:
-		if layer.tile_set == null: continue
-		var rect := layer.get_used_rect()
-		max_w = maxi(max_w, rect.size.x)
-		max_h = maxi(max_h, rect.size.y)
-		
-	var zeros := PackedByteArray()
-	zeros.resize(max_w * max_h)
-	zeros.fill(0)
-	reachTex = ImageTexture.create_from_image(Image.create_from_data(max_w, max_h, false, Image.FORMAT_R8, zeros))
 
 	for layer in allLayers:
-		if layer.tile_set == null: continue
+		if layer.tile_set == null or deformationSource(layer) != layer: continue
 		var rect := layer.get_used_rect()
 		if rect.size.x <= 0 or rect.size.y <= 0: continue
 		
@@ -437,32 +371,34 @@ func buildAllJiggleGrids() -> void:
 			typeImg.set_pixel(cx, cy, Color(float(type_id) / 255.0, 0.0, 0.0))
 			kind_data[cy * rect.size.x + cx] = 2 if w > 0.01 else 1
 			
+		var reach_tex := ImageTexture.create_from_image(Image.create(rect.size.x, rect.size.y, false, Image.FORMAT_R8))
 		var gridTex = ImageTexture.create_from_image(img)
 		var typeTex = ImageTexture.create_from_image(typeImg)
 		var tilePx := Vector2(layer.tile_set.tile_size)
 		var origin := layer.to_global(layer.map_to_local(Vector2i.ZERO) - tilePx * 0.5)
 
-		var mat: ShaderMaterial = layer.material as ShaderMaterial
-		if mat != null:
+		for draw_layer in allLayers + waterLayers:
+			if draw_layer.tile_set == null or deformationSource(draw_layer) != layer:
+				continue
+			var mat := draw_layer.material as ShaderMaterial
 			mat.set_shader_parameter("cellData", gridTex)
-			mat.set_shader_parameter("typeData", typeTex)
-			mat.set_shader_parameter("reachData", reachTex)
+			if draw_layer not in waterLayers:
+				mat.set_shader_parameter("typeData", typeTex)
+			mat.set_shader_parameter("reachData", reach_tex)
 			mat.set_shader_parameter("gridOrigin", origin)
 			mat.set_shader_parameter("cellSize", tilePx * layer.global_scale)
 			mat.set_shader_parameter("gridMin", rect.position)
 			mat.set_shader_parameter("gridSize", rect.size)
 
-		layerGrids[layer] = { "rect": rect, "kindData": kind_data, "origin": origin, "cellSize": tilePx * layer.global_scale }
+		layerGrids[layer] = { "rect": rect, "kindData": kind_data, "reachTex": reach_tex, "sources": [] }
 
 func applyMaterialsToLayers() -> void:
 	for layer in allLayers:
 		if isExcluded(layer):
 			continue
 		layer.use_parent_material = false
-		if layer == foregroundTileMap:
-			layer.material = foregroundMat
-		else:
-			layer.material = baseJiggleMat.duplicate()
+		var template := foregroundMat if layer in foregroundLayers else baseJiggleMat
+		layer.material = template.duplicate()
 
 func buildOverlay() -> void:
 	var canvas := CanvasLayer.new()
@@ -484,21 +420,16 @@ func kindAt(layer: TileMapLayer, cell: Vector2i) -> int:
 	if x < 0 or y < 0 or x >= rect.size.x or y >= rect.size.y: return 0
 	return kind_data[y * rect.size.x + x]
 
-func updateReach(onFloorRaw: bool) -> void:
-	if allLayers.is_empty() or reachTex == null: return
-	var sources: Array[Vector2i] = []
-	for layer in allLayers:
-		if layer == foregroundTileMap: continue
-		sources.append_array(touchedJigglyCells(layer))
-	if sources.is_empty(): return
-	
-	var parts: Array[String] = []
-	for s in sources: parts.append(str(s.x, ",", s.y))
-	parts.sort()
-	var key := ";".join(parts)
-	if key == reachKey: return
-	reachKey = key
-	rebuildReach(allLayers[0], sources)
+func updateReach() -> void:
+	for layer: TileMapLayer in layerGrids:
+		var sources := touchedJigglyCells(layer)
+		if sources.is_empty():
+			continue
+		var info: Dictionary = layerGrids[layer]
+		if sources == info["sources"]:
+			continue
+		info["sources"] = sources
+		rebuildReach(layer, sources)
 
 func touchedJigglyCells(layer: TileMapLayer) -> Array[Vector2i]:
 	var cells: Array[Vector2i] = []
@@ -559,11 +490,14 @@ func rebuildReach(layer: TileMapLayer, sources: Array[Vector2i]) -> void:
 		bytes[i] = int(round(v * 255.0))
 		
 	var img := Image.create_from_data(w, h, false, Image.FORMAT_R8, bytes)
-	reachTex.set_image(img)
+	var reach_tex: ImageTexture = info["reachTex"]
+	reach_tex.update(img)
 
 func hasTile(worldPos: Vector2) -> bool:
-	if foregroundTileMap == null: return false
-	return foregroundTileMap.get_cell_source_id(foregroundTileMap.local_to_map(foregroundTileMap.to_local(worldPos))) != -1
+	for layer in foregroundLayers:
+		if layer.get_cell_source_id(layer.local_to_map(layer.to_local(worldPos))) != -1:
+			return true
+	return false
 
 func coverage() -> float:
 	if target == null: return 0.0
@@ -574,6 +508,23 @@ func coverage() -> float:
 		var angle := TAU * float(i) / 8.0
 		if hasTile(center + Vector2(cos(angle), sin(angle)) * sampleRadius): hits += 1
 	return float(hits) / 9.0
+
+func _process(delta: float) -> void:
+	if foregroundLayers.is_empty() or target == null:
+		return
+
+	amount = lerpf(amount, coverage(), 1.0 - exp(-easeSpeed * delta))
+	var eased := amount * amount * (3.0 - 2.0 * amount)
+	if overlay != null:
+		overlay.color = Color(darkColor.r, darkColor.g, darkColor.b, darkness * eased)
+
+	for layer in foregroundLayers:
+		var mat := layer.material as ShaderMaterial
+		mat.set_shader_parameter("clearRadius", clearRadius)
+		mat.set_shader_parameter("fadeRadius", fadeRadius)
+		mat.set_shader_parameter("minAlpha", minAlpha)
+		mat.set_shader_parameter("reveal", eased)
+		mat.set_shader_parameter("revealPlayerPos", target.global_position)
 
 func addRipple(amount: float) -> void:
 	ripple = minf(ripple + amount, maxRipple)
@@ -674,10 +625,10 @@ func updateMoveSound(delta: float, grounded: bool, speedX: float) -> void:
 func updateFloorType(onFloorRaw: bool) -> void:
 	var found := false
 	var tile := ""
-	if foregroundTileMap != null:
+	for layer in foregroundLayers:
 		var probe := body.global_position + feetOffset + Vector2(0.0, footProbe)
-		var fg_tile = getTileType(foregroundTileMap, probe)
-		if fg_tile != "": tile = fg_tile; found = true
+		var fg_tile := getTileType(layer, probe)
+		if fg_tile != "": tile = fg_tile; found = true; break
 	if not found:
 		for i in body.get_slide_collision_count():
 			var c := body.get_slide_collision(i)
@@ -688,7 +639,7 @@ func updateFloorType(onFloorRaw: bool) -> void:
 				if c_tile != "": tile = c_tile; found = true; break
 	if not found and onFloorRaw:
 		for layer in allLayers:
-			if layer == foregroundTileMap: continue
+			if layer in foregroundLayers: continue
 			var probe := body.global_position + feetOffset + Vector2(0.0, footProbe)
 			var probe_tile = getTileType(layer, probe)
 			if probe_tile != "": tile = probe_tile; found = true; break
@@ -703,7 +654,7 @@ func _physics_process(delta: float):
 	landCd = maxf(landCd - delta, 0.0)
 
 	updateFloorType(onFloorRaw)
-	updateReach(onFloorRaw)
+	updateReach()
 
 	if onFloorRaw: groundTimer = groundGrace
 	else: groundTimer = maxf(groundTimer - delta, 0.0)
@@ -758,20 +709,9 @@ func updateJelly(delta: float, grounded: bool) -> void:
 	var radiusMul: float = maxf(jiggleScale, 0.05)
 
 	if target != null:
-		coverageTimer += delta
-		if coverageTimer >= 0.2:
-			coverageTimer = 0.0
-			amount = lerpf(amount, coverage(), 1.0 - exp(-easeSpeed * delta))
-		
-		var eased := amount * amount * (3.0 - 2.0 * amount)
-		if overlay != null: overlay.color = Color(darkColor.r, darkColor.g, darkColor.b, darkness * eased)
-
 		var active_mats: Array[ShaderMaterial] = []
-		for layer in allLayers:
-			if isExcluded(layer): continue
+		for layer in allLayers + waterLayers:
 			if layer != null and layer.material is ShaderMaterial: active_mats.append(layer.material)
-		if foregroundTileMap != null and not isExcluded(foregroundTileMap) and foregroundTileMap.material is ShaderMaterial:
-			active_mats.append(foregroundTileMap.material)
 
 		for mat in active_mats:
 			mat.set_shader_parameter("playerPos", dentPos)
@@ -784,8 +724,3 @@ func updateJelly(delta: float, grounded: bool) -> void:
 			mat.set_shader_parameter("frequency", waveFrequency)
 			mat.set_shader_parameter("edgeLock", edgeLock)
 			mat.set_shader_parameter("push", wavePush * jiggleScale)
-			mat.set_shader_parameter("clearRadius", clearRadius)
-			mat.set_shader_parameter("fadeRadius", fadeRadius)
-			mat.set_shader_parameter("minAlpha", minAlpha)
-			mat.set_shader_parameter("reveal", eased)
-			mat.set_shader_parameter("revealPlayerPos", target.global_position)

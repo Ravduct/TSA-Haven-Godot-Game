@@ -27,6 +27,8 @@ func _ready():
 	bake()
 
 func _process(_delta):
+	if not is_visible_in_tree():
+		return
 	if makeKey() != lastKey and not pending:
 		pending = true
 		await get_tree().create_timer(0.25).timeout
