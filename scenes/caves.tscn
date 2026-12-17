@@ -43,7 +43,7 @@
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_mmx0x"]
 size = Vector2(400, 400)
 
-[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_glp5s"]
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_i1hfx"]
 texture = ExtResource("11_i1hfx")
 texture_region_size = Vector2i(100, 100)
 0:0/0 = 0
@@ -412,15 +412,15 @@ tile_size = Vector2i(100, 100)
 physics_layer_0/collision_layer = 5
 custom_data_layer_0/name = "type"
 custom_data_layer_0/type = 4
-sources/3 = SubResource("TileSetAtlasSource_glp5s")
+sources/3 = SubResource("TileSetAtlasSource_i1hfx")
 
-[sub_resource type="Shader" id="Shader_6170y"]
+[sub_resource type="Shader" id="Shader_7l0il"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_bqfc0"]
 render_priority = 0
-shader = SubResource("Shader_6170y")
+shader = SubResource("Shader_7l0il")
 
-[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_cuxn2"]
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_ikli5"]
 texture = ExtResource("12_7l0il")
 texture_region_size = Vector2i(100, 100)
 0:0/next_alternative_id = 5
@@ -909,9 +909,9 @@ tile_size = Vector2i(100, 100)
 physics_layer_0/collision_layer = 5
 custom_data_layer_0/name = "type"
 custom_data_layer_0/type = 4
-sources/2 = SubResource("TileSetAtlasSource_cuxn2")
+sources/2 = SubResource("TileSetAtlasSource_ikli5")
 
-[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_cyqnh"]
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_177be"]
 texture = ExtResource("8_a8ndq")
 texture_region_size = Vector2i(100, 100)
 0:0/0 = 0
@@ -960,10 +960,15 @@ texture_region_size = Vector2i(100, 100)
 [sub_resource type="TileSet" id="TileSet_62yky"]
 tile_size = Vector2i(100, 100)
 physics_layer_0/collision_layer = 7
-sources/0 = SubResource("TileSetAtlasSource_cyqnh")
+sources/0 = SubResource("TileSetAtlasSource_177be")
 
+<<<<<<< Updated upstream
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_65ccc"]
 texture = ExtResource("18_alco5")
+=======
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_ncx2s"]
+texture = ExtResource("12_7l0il")
+>>>>>>> Stashed changes
 texture_region_size = Vector2i(100, 100)
 0:0/0 = 0
 0:0/0/custom_data_0 = "change"
@@ -1206,8 +1211,13 @@ texture_region_size = Vector2i(100, 100)
 9:11/0 = 0
 9:11/0/custom_data_0 = "extra bouncy"
 
+<<<<<<< Updated upstream
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_xo828"]
 texture = ExtResource("18_alco5")
+=======
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_053c6"]
+texture = ExtResource("12_7l0il")
+>>>>>>> Stashed changes
 texture_region_size = Vector2i(100, 100)
 0:0/0 = 0
 1:0/0 = 0
@@ -1334,9 +1344,10 @@ texture_region_size = Vector2i(100, 100)
 tile_size = Vector2i(100, 100)
 custom_data_layer_0/name = "type"
 custom_data_layer_0/type = 4
-sources/0 = SubResource("TileSetAtlasSource_65ccc")
-sources/1 = SubResource("TileSetAtlasSource_xo828")
+sources/0 = SubResource("TileSetAtlasSource_ncx2s")
+sources/1 = SubResource("TileSetAtlasSource_053c6")
 
+<<<<<<< Updated upstream
 [sub_resource type="Shader" id="Shader_k0thm"]
 code = "shader_type canvas_item;
 
@@ -1463,6 +1474,9 @@ void fragment() {
 "
 
 [sub_resource type="Image" id="Image_5lkw7"]
+=======
+[sub_resource type="Image" id="Image_3ueme"]
+>>>>>>> Stashed changes
 data = {
 "data": PackedByteArray("AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD/AAAA/wAAAP8AAAD/AAAA/wAAAP8AAAD/AAAA/wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD/AP8A/wD/AP8A/wD/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH/Af8B/wH/Af8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAv8C/wL/Av8C/wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP/A/8D/wP/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAT/BP8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAf8B/wH/Af8B/wH/Af8B/wH/Af8B/wH/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAv8C/wL/Av8C/wL/Av8C/wL/Av8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD/wP/A/8D/wAAA/8D/wP/A/8D/wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAT/BP8E/wT/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAX/Bf8="),
 "format": "RedGreen",
@@ -1471,6 +1485,7 @@ data = {
 "width": 43
 }
 
+<<<<<<< Updated upstream
 [sub_resource type="ImageTexture" id="ImageTexture_o7pem"]
 image = SubResource("Image_5lkw7")
 
@@ -1485,6 +1500,10 @@ data = {
 
 [sub_resource type="ImageTexture" id="ImageTexture_rgurh"]
 image = SubResource("Image_5ee4d")
+=======
+[sub_resource type="ImageTexture" id="ImageTexture_alco5"]
+image = SubResource("Image_3ueme")
+>>>>>>> Stashed changes
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_mm1bc"]
 shader = SubResource("Shader_k0thm")
@@ -1512,10 +1531,28 @@ shader_parameter/push = 25.0
 shader_parameter/cornerData = SubResource("ImageTexture_rgurh")
 shader_parameter/gridOrigin = Vector2(3100, 1900)
 shader_parameter/cellSize = Vector2(100, 100)
+<<<<<<< Updated upstream
 shader_parameter/gridMin = Vector2i(31, 19)
 shader_parameter/gridSize = Vector2i(43, 13)
+=======
+shader_parameter/gridMin = Vector2i(0, 0)
+shader_parameter/gridSize = Vector2i(0, 0)
+shader_parameter/edgeLock = 1.0
+shader_parameter/base_teal = Color(1, 0.20080817, 0.32045215, 0.8509804)
+shader_parameter/deep_teal = Color(0.49974394, 0.22696239, 0, 0.92156863)
+shader_parameter/soft_glow = Color(0.9682978, 0.7983021, 0.8085632, 1)
+shader_parameter/wobble_speed = 1.6
+shader_parameter/wave_height = 6.0
+shader_parameter/wave_length = 120.0
+shader_parameter/depth_range = 600.0
+shader_parameter/glow_size = 400.0
+shader_parameter/cell_data = SubResource("ImageTexture_alco5")
+shader_parameter/grid_origin = Vector2(3100, 1900)
+shader_parameter/cell_size = Vector2(100, 100)
+shader_parameter/grid_size = Vector2i(43, 13)
+>>>>>>> Stashed changes
 
-[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_bs4pw"]
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_krgsk"]
 texture = ExtResource("16_053c6")
 texture_region_size = Vector2i(100, 100)
 0:0/0 = 0
@@ -1546,9 +1583,9 @@ texture_region_size = Vector2i(100, 100)
 
 [sub_resource type="TileSet" id="TileSet_mti6b"]
 tile_size = Vector2i(100, 100)
-sources/0 = SubResource("TileSetAtlasSource_bs4pw")
+sources/0 = SubResource("TileSetAtlasSource_krgsk")
 
-[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_g6733"]
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_tqqdw"]
 texture = ExtResource("14_177be")
 texture_region_size = Vector2i(100, 100)
 0:0/next_alternative_id = 2
@@ -1573,7 +1610,7 @@ tile_size = Vector2i(100, 100)
 physics_layer_0/collision_layer = 2
 custom_data_layer_0/name = "type"
 custom_data_layer_0/type = 4
-sources/0 = SubResource("TileSetAtlasSource_g6733")
+sources/0 = SubResource("TileSetAtlasSource_tqqdw")
 
 [sub_resource type="PhysicsMaterial" id="PhysicsMaterial_1yuw7"]
 friction = 0.97
@@ -1633,6 +1670,7 @@ size = Vector2(471.28824, 494.26355)
 script = ExtResource("1_3ueme")
 metadata/_edit_vertical_guides_ = [25143.0]
 
+<<<<<<< Updated upstream
 [node name="Node2D" type="Node2D" parent="." unique_id=1060706954]
 
 [node name="backgound" parent="." unique_id=1550976510 instance=ExtResource("1_isjqa")]
@@ -1640,6 +1678,8 @@ z_index = -10
 scale = Vector2(1.7, 1.7023175)
 scroll_offset = Vector2(33, 0)
 
+=======
+>>>>>>> Stashed changes
 [node name="respawn" type="Node2D" parent="." unique_id=99566622]
 position = Vector2(-4473, 855)
 
@@ -1939,6 +1979,7 @@ player_node = NodePath("../player")
 offset_right = 40.0
 offset_bottom = 23.0
 script = ExtResource("33_ncx2s")
+metadata/_edit_use_anchors_ = true
 
 [node name="lower ship" type="Sprite2D" parent="." unique_id=633106580 node_paths=PackedStringArray("player_node")]
 position = Vector2(1940.9999, 1672)

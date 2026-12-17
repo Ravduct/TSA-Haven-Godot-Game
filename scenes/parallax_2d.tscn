@@ -16,8 +16,20 @@ position = Vector2(267, 179)
 scale = Vector2(2.324, 2.324)
 texture = ExtResource("1_ut440")
 
+[node name="sky2" type="Sprite2D" parent="." unique_id=1313941436]
+position = Vector2(-645.0195, -1725.7103)
+scale = Vector2(2.3359213, 5.298135)
+texture = ExtResource("1_ut440")
+flip_v = true
+
 [node name="jelly mountains" type="Sprite2D" parent="." unique_id=1027411236]
 position = Vector2(-364.3435, 218.88635)
 scale = Vector2(2.3924897, 2.0590262)
+texture = ExtResource("2_ut440")
+offset = Vector2(0, -60)
+
+[node name="jelly mountains" type="Sprite2D" parent="jelly mountains" unique_id=752177458]
+position = Vector2(-1072.2146, 459.24423)
+scale = Vector2(0.9767475, -1.4278593)
 texture = ExtResource("2_ut440")
 offset = Vector2(0, -60)

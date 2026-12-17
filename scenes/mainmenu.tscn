@@ -5,15 +5,25 @@
 [ext_resource type="Texture2D" uid="uid://gjrqn0h5stmd" path="res://image assets/jelly planet better.png" id="2_gjjcl"]
 [ext_resource type="Texture2D" uid="uid://cqm2kvhaverhr" path="res://image assets/space bg EVEN BETTER.png" id="3_6pj40"]
 [ext_resource type="Script" uid="uid://ct44nowtflopa" path="res://scripts/more_bg_rotation.gd" id="3_kait0"]
+<<<<<<< Updated upstream
 [ext_resource type="Texture2D" uid="uid://b4lwj0hcwkwvy" path="res://image assets/settings.png" id="5_4hago"]
 [ext_resource type="Shader" uid="uid://cjpxjfloo6u3y" path="res://shaders/planet glow.gdshader" id="5_fsdjo"]
 [ext_resource type="Script" uid="uid://cs6c358iiq2ou" path="res://scripts/settings_in.gd" id="5_gjjcl"]
 [ext_resource type="Texture2D" uid="uid://df2a0gm1xymeb" path="res://image assets/CREDITS.png" id="6_gjjcl"]
 [ext_resource type="Texture2D" uid="uid://b15ru8k0gytqt" path="res://image assets/outer jelly planet.png" id="6_prb5i"]
+=======
+>>>>>>> Stashed changes
 [ext_resource type="Texture2D" uid="uid://cub4by34skgs3" path="res://image assets/PLAYBUTTON.png" id="6_uui5l"]
 [ext_resource type="Script" uid="uid://bqupbmcf45v33" path="res://scripts/credits.gd" id="7_wf3n4"]
 [ext_resource type="Script" uid="uid://c6yiovgjaqykt" path="res://scripts/play.gd" id="8_6pj40"]
+[ext_resource type="Texture2D" uid="uid://dij4ramj54jwc" path="res://image assets/moon texture.png" id="8_kait0"]
+[ext_resource type="Script" uid="uid://ripxujrcsko1" path="res://scripts/orbit.gd" id="9_6pj40"]
 [ext_resource type="Script" uid="uid://f8vfmpa3uhga" path="res://scripts/back_button.gd" id="10_4hago"]
+<<<<<<< Updated upstream
+=======
+[ext_resource type="Texture2D" uid="uid://ldaa7pru5i0y" path="res://image assets/mode button fixed.png" id="10_6pj40"]
+[ext_resource type="AudioStream" uid="uid://dkb27ww0a6xoy" path="res://music/intro.mp3" id="12_kait0"]
+>>>>>>> Stashed changes
 [ext_resource type="Script" uid="uid://cu4yvmr8d2hwq" path="res://scripts/sfx_volume.gd" id="13_gjjcl"]
 [ext_resource type="Script" uid="uid://bs1kq36lhjwgt" path="res://scripts/music_volume.gd" id="14_kait0"]
 [ext_resource type="Script" uid="uid://bac6d0do3gipk" path="res://scripts/mainMenuCamera.gd" id="15_fsdjo"]
@@ -32,13 +42,6 @@ point_count = 2
 [sub_resource type="Gradient" id="Gradient_gjjcl"]
 offsets = PackedFloat32Array(0, 0.17487685, 0.65763545, 0.82019705, 1)
 colors = PackedColorArray(0, 0, 0, 0, 1, 1, 1, 0.47843137, 1, 1, 1, 1, 1, 1, 1, 0.7266186, 1, 1, 1, 0)
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_mti6b"]
-shader = ExtResource("5_fsdjo")
-shader_parameter/aspect_ratio = 2.0
-shader_parameter/rotation_speed = 0.05
-shader_parameter/as_shadow = false
-shader_parameter/edge_softness = 0.2
 
 [sub_resource type="Shader" id="Shader_uui5l"]
 code = "shader_type canvas_item;
@@ -92,12 +95,16 @@ skew = 0.28797925
 script = ExtResource("1_6pj40")
 
 [node name="rotaty" type="Sprite2D" parent="bg" unique_id=1329841384]
-modulate = Color(0, 0, 0, 1)
-self_modulate = Color(0, 0, 0, 1)
+texture_filter = 1
 texture_repeat = 2
 material = SubResource("ShaderMaterial_4kxuq")
+<<<<<<< Updated upstream
 position = Vector2(0.40181834, 0.42891216)
 scale = Vector2(0.005248696, 0.0042761755)
+=======
+position = Vector2(-1.6806124, -0.45107532)
+scale = Vector2(0.0027539062, 0.0027104944)
+>>>>>>> Stashed changes
 skew = -0.27672827
 texture = ExtResource("3_6pj40")
 script = ExtResource("3_kait0")
@@ -123,6 +130,7 @@ angle_curve = SubResource("Curve_0e48y")
 scale_amount_max = 5.0
 color_ramp = SubResource("Gradient_gjjcl")
 
+<<<<<<< Updated upstream
 [node name="jelly planet2" type="Sprite2D" parent="." unique_id=1451382180]
 texture_repeat = 2
 material = SubResource("ShaderMaterial_mti6b")
@@ -133,6 +141,8 @@ texture = ExtResource("6_prb5i")
 region_enabled = true
 region_rect = Rect2(0, 0, 1269, 719)
 
+=======
+>>>>>>> Stashed changes
 [node name="jelly planet" type="Sprite2D" parent="." unique_id=1328353640]
 texture_repeat = 2
 material = SubResource("ShaderMaterial_kait0")
@@ -186,10 +196,52 @@ clip_text = true
 expand_icon = true
 script = ExtResource("8_6pj40")
 
+[node name="mode moon" type="Sprite2D" parent="." unique_id=989318596 node_paths=PackedStringArray("center_target")]
+texture_repeat = 2
+material = SubResource("ShaderMaterial_kait0")
+position = Vector2(298.00003, 380.00003)
+rotation = 0.26522434
+scale = Vector2(0.1089604, 0.19318135)
+texture = ExtResource("8_kait0")
+region_enabled = true
+region_rect = Rect2(0, 0, 1269, 719)
+script = ExtResource("9_6pj40")
+center_target = NodePath("../jelly planet")
+
+[node name="play2" type="Button" parent="mode moon" unique_id=1620086685]
+texture_repeat = 2
+material = SubResource("ShaderMaterial_6pj40")
+anchors_preset = -1
+anchor_left = 0.028575901
+anchor_right = 0.016669283
+offset_left = -706.67896
+offset_top = -636.7075
+offset_right = -156.02069
+offset_bottom = -95.33417
+scale = Vector2(2.4000025, 2.4000025)
+size_flags_stretch_ratio = 0.0
+icon = ExtResource("10_6pj40")
+flat = true
+autowrap_mode = 3
+autowrap_trim_flags = 0
+clip_text = true
+expand_icon = true
+script = ExtResource("8_6pj40")
+metadata/_edit_use_anchors_ = true
+
 [node name="RichTextLabel" type="RichTextLabel" parent="." unique_id=101797251]
+<<<<<<< Updated upstream
 offset_right = 378.0
 offset_bottom = 200.0
 text = "harvest game"
+=======
+offset_left = 326.0
+offset_right = 834.0
+offset_bottom = 106.0
+bbcode_enabled = true
+text = "[center][b][font_size=60]JELLY JOURNEY[/font_size][/b]
+Game made for Haven and Harvest[/center]"
+>>>>>>> Stashed changes
 fit_content = true
 
 [node name="Credits" type="Node2D" parent="." unique_id=635934664]

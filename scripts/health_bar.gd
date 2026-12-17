@@ -1,5 +1,6 @@
 extends ProgressBar
 
+<<<<<<< Updated upstream
 @onready var player = get_node("/root/level/player")
 
 ##Call when player's health <= 0
@@ -13,6 +14,10 @@ func dead():
 
 ##Daily tile check for hurt tile and decrease health if on it
 var timer = Timer.new()
+=======
+@onready var player = get_tree().current_scene.get_node("player")
+var health_tween: Tween
+>>>>>>> Stashed changes
 
 func _ready():
 	add_child(timer)
@@ -30,6 +35,26 @@ func _ready():
 	player.health_changed.connect(on_health_change)
 
 func on_health_change(new_health: float):
+<<<<<<< Updated upstream
 	self.value = new_health
 	if new_health <= 0:
 		dead()
+=======
+	
+	var target_color = Color.GREEN
+	if new_health <= 25.0:
+		target_color = Color.RED
+	elif new_health <= 50.0:
+		target_color = Color.ORANGE
+	elif new_health <= 75.0:
+		target_color = Color.YELLOW
+
+
+	if health_tween:
+		health_tween.kill()
+
+
+	health_tween = create_tween().set_parallel(true)
+	health_tween.tween_property(self, "value", new_health, 0.3)
+	health_tween.tween_property(self, "modulate", target_color, 0.3)
+>>>>>>> Stashed changes
