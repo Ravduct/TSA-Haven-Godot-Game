@@ -14,6 +14,8 @@
 [ext_resource type="Texture2D" uid="uid://c2yx4e1aktd3" path="res://image assets/ground_tiles_dark.png" id="47_hwi7d"]
 [ext_resource type="Script" uid="uid://s310iadpjyls" path="res://scripts/cool light effect.gd" id="48_mtaoi"]
 
+[ext_resource type="Shader" uid="uid://dkaw4fgq8uujd" path="res://scenes/smoke.gdshader" id="9_gcy8r"]
+
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_mmx0x"]
 size = Vector2(400, 400)
 
@@ -839,6 +841,26 @@ size = Vector2(90, 1188)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_a2onx"]
 size = Vector2(471.28824, 494.26355)
 
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_4kxuq"]
+shader = ExtResource("9_gcy8r")
+shader_parameter/steam_color = Color(0.47, 0.47, 0.47, 0.41568628)
+shader_parameter/glow_color = Color(0, 0, 0, 0.34901962)
+shader_parameter/density = 0.999999977648
+shader_parameter/softness = 0.5499999895690599
+shader_parameter/rise_speed = 0.249999994412
+shader_parameter/turbulence = 0.0
+shader_parameter/sway = 0.499999988824
+shader_parameter/wind = 0.0
+shader_parameter/puff_rate = 0.05999999865888
+shader_parameter/source_position = Vector2(0.5, 0.88)
+shader_parameter/source_width = 0.11499999742952
+shader_parameter/spread = 0.63999998569472
+shader_parameter/plume_height = 1.4999999701973201
+shader_parameter/dissipation = 0.6
+shader_parameter/noise_scale = 1.30000001192096
+shader_parameter/aspect_ratio = 0.0
+shader_parameter/seed = 0.0
+
 [node name="level2" type="Node2D" unique_id=1801803192]
 script = ExtResource("1_riyad")
 
@@ -1009,3 +1031,33 @@ rotation = -0.5723013
 scale = Vector2(0.52448213, 0.50381166)
 texture = ExtResource("12_kvi3n")
 script = ExtResource("13_t7ddf")
+
+[node name="ColorRect" type="ColorRect" parent="tiles" unique_id=1864579561]
+material = SubResource("ShaderMaterial_4kxuq")
+offset_left = -4588.0
+offset_top = -2.0
+offset_right = -3658.9998
+offset_bottom = 1295.5
+
+[node name="ColorRect2" type="ColorRect" parent="tiles" unique_id=1176686271]
+material = SubResource("ShaderMaterial_4kxuq")
+offset_left = -3900.0
+offset_top = 275.0
+offset_right = -2971.0
+offset_bottom = 1224.0
+
+[node name="ColorRect3" type="ColorRect" parent="tiles" unique_id=809116413]
+material = SubResource("ShaderMaterial_4kxuq")
+offset_left = -3529.0
+offset_top = 317.0
+offset_right = -2600.0
+offset_bottom = 1266.0
+rotation = 0.1226723
+
+[node name="ColorRect4" type="ColorRect" parent="tiles" unique_id=16894443]
+material = SubResource("ShaderMaterial_4kxuq")
+offset_left = -4735.0
+offset_top = 223.0
+offset_right = -4235.0
+offset_bottom = 1346.4253
+rotation = -0.22418174

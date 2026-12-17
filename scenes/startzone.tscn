@@ -50,7 +50,7 @@
 [ext_resource type="Texture2D" uid="uid://dyroxhgo2ga0r" path="res://image assets/unnamed.png" id="45_ho1fe"]
 [ext_resource type="PackedScene" uid="uid://d2jwoemccusgb" path="res://scenes/caves.tscn" id="46_jm24b"]
 [ext_resource type="Texture2D" uid="uid://dsivaopywt2od" path="res://image assets/body.png" id="46_vufox"]
-[ext_resource type="PackedScene" uid="uid://b76hcliic3e2d" path="res://scenes/riyad.tscn" id="47_riyad"]
+[ext_resource type="PackedScene" uid="uid://b76hcliic3e2d" path="res://scenes/crash_area.tscn" id="47_riyad"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_xo828"]
 size = Vector2(11251, 2543)
