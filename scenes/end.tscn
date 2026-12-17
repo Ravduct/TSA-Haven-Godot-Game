@@ -12,6 +12,9 @@
 [ext_resource type="Texture2D" uid="uid://bh6k1kjhonyeo" path="res://image assets/universe.png" id="5_sf0ys"]
 [ext_resource type="Texture2D" uid="uid://dxarr7wvi1mjl" path="res://image assets/ship whole with fire.png" id="5_stj65"]
 [ext_resource type="Script" uid="uid://bmkpweyxfqka2" path="res://scripts/allow_skip_button.gd" id="6_oc5t2"]
+[ext_resource type="Texture2D" uid="uid://c1o3n7tl1wlbi" path="res://scenes/Grassfield TSA Logo.jpg" id="12_sf0ys"]
+[ext_resource type="Texture2D" uid="uid://d3ahtl1uwrrhw" path="res://image assets/hack club haven.jpg" id="13_8cwnd"]
+[ext_resource type="Texture2D" uid="uid://c88vmqk0acxjy" path="res://image assets/hack club harvest.jpg" id="14_liw33"]
 
 [node name="EndCredis" type="Node2D" unique_id=824481200]
 script = ExtResource("1_8hmjt")
@@ -94,7 +97,7 @@ position = Vector2(-575, 309)
 
 [node name="RichTextLabel" type="RichTextLabel" parent="CreditsPart/CanvasLayer" unique_id=706878503]
 offset_right = 1164.0
-offset_bottom = 2609.0
+offset_bottom = 3054.0
 theme_override_constants/paragraph_separation = 10
 theme_override_font_sizes/normal_font_size = 30
 bbcode_enabled = true
@@ -120,15 +123,29 @@ Powered by open-source innovation and GDScript.
 
 [b][font_size=45]SPECIAL EVENTS & JAM RECOGNITIONS[/font_size][/b]
 
-[b][font_size=35]Haven[/font_size][/b]
+
+
+
+
 Built from scratch in 24 hours hackathon.
 
-[b][font_size=35]Harvest[/font_size][/b]
+
+
+
+
 Reworked, improved, and expanded on over 2 weeks.
+
+
+
+
+
+Regional Video Game Design
 
 [b][font_size=50]SPECIAL THANKS[/font_size][/b]
 To all of our playtesters, friends.
 To Hack Club for hosted these events
+To Technology Student Association (TSA)
+To Grassfield High School
 
 
 
@@ -140,6 +157,33 @@ To Hack Club for hosted these events
 
 [i][font_size=35]Thank you for playing!"
 horizontal_alignment = 1
+
+[node name="grassfield_tsa" type="TextureRect" parent="CreditsPart/CanvasLayer/RichTextLabel" unique_id=967410381]
+layout_mode = 0
+offset_left = 446.0
+offset_top = 1902.0
+offset_right = 1569.0
+offset_bottom = 2577.0
+scale = Vector2(0.25, 0.25)
+texture = ExtResource("12_sf0ys")
+
+[node name="hackclub_haven" type="TextureRect" parent="CreditsPart/CanvasLayer/RichTextLabel" unique_id=724495494]
+layout_mode = 0
+offset_left = 435.0
+offset_top = 1269.0
+offset_right = 991.0
+offset_bottom = 1628.0
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("13_8cwnd")
+
+[node name="hackclub_harvest" type="TextureRect" parent="CreditsPart/CanvasLayer/RichTextLabel" unique_id=1551608578]
+layout_mode = 0
+offset_left = 452.0
+offset_top = 1567.0
+offset_right = 975.0
+offset_bottom = 1949.0
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("14_liw33")
 
 [node name="skip_button" type="Button" parent="CreditsPart/CanvasLayer" unique_id=495292028]
 offset_top = 591.0
