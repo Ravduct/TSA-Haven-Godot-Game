@@ -43,18 +43,18 @@ extends Sprite2D
 @export var dentRadius: float = 720.0
 @export var dentSoftness: float = 0.88
 @export var dentPull: float = 0.16
-@export var pressStiffness: float = 14.0
-@export var pressDamping: float = 4.6
-@export var maxPress: float = 180.0
+@export var pressStiffness: float = 105.0
+@export var pressDamping: float = 14.0
+@export var maxPress: float = 80.0
 @export var followSpeed: float = 5.5
 
 @export_group("Impact Scaling (Bigger Hit = More Force)")
 @export var minImpactSpeed: float = 140.0
 @export var maxImpactSpeed: float = 900.0
 @export var lightHitScale: float = 0.25
-@export var heavyHitScale: float = 2.35
-@export var hitKickScale: float = 0.12
-@export var hitSettleSpeed: float = 5.5
+@export var heavyHitScale: float = 1.35
+@export var hitKickScale: float = 0.095
+@export var hitSettleSpeed: float = 10.0
 @export var jelloOvershootMul: float = 0.55
 @export var jelloWobbleDecay: float = 4.5
 @export var jelloWaveFreq: float = 16.0
@@ -67,18 +67,18 @@ extends Sprite2D
 @export var radiusEase: float = 2.8
 
 @export_group("Landing")
-@export var landPress: float = 0.32
+@export var landPress: float = 0.027
 @export var landRippleScale: float = 620.0
 @export var minLandSpeed: float = 110.0
 @export var landCooldown: float = 0.05
 
 @export_group("Ripple wave")
 @export var rippleDuration: float = 0.65
-@export var maxRipple: float = 3.0
+@export var maxRipple: float = 1.1
 @export var runRipple: float = 0.11
 @export var waveRadius: float = 700.0
 @export var waveFrequency: float = 16.0
-@export var wavePush: float = 18.0
+@export var wavePush: float = 8.0
 
 @export_group("Jiggle edges")
 @export_range(0.0, 1.0) var edgeLock: float = 0.88
@@ -144,9 +144,10 @@ uniform float dentRadius = 300.0;
 uniform float dentSoftness = 0.9;
 uniform float dentPull = 0.15;
 uniform float waveRadius = 500.0;
+uniform float impactDirection = 1.0;
 uniform float press = 0.0;
 uniform float strength = 0.0;
-uniform float frequency = 25.0;
+uniform float wavePhase = 0.0;
 uniform float push = 25.0;
 
 uniform sampler2D cellData : filter_nearest;
@@ -157,6 +158,7 @@ uniform ivec2 gridMin = ivec2(0);
 uniform ivec2 gridSize = ivec2(0);
 uniform float edgeLock = 1.0;
 
+uniform ivec2 typeMin = ivec2(0);
 uniform sampler2D typeData : filter_nearest;
 
 uniform sampler2D tex1 : source_color, repeat_enable, filter_linear_mipmap;
@@ -226,13 +228,14 @@ void vertex() {
 
 	float dentFall = 1.0 - smoothstep(0.0, dentRadius, dist);
 	dentFall = pow(dentFall, dentSoftness);
-	VERTEX.y += press * dentFall * w;
+	VERTEX.y += impactDirection * press * dentFall * w;
 	VERTEX.x -= toVert.x / dentRadius * press * dentFall * dentPull * w;
 
 	float waveFall = 1.0 - smoothstep(0.0, waveRadius, dist);
-	float wave = sin(TIME * frequency - dist * 0.15);
-	VERTEX += dir * wave * waveFall * strength * push * w;
-	VERTEX.y += waveFall * strength * push * 0.5 * w;
+	// Spread the wave over several tiles so neighboring corners bend together.
+	float wave = sin(wavePhase - dist * 0.012);
+	VERTEX += dir * wave * waveFall * strength * push * 0.45 * w;
+	VERTEX.y += impactDirection * waveFall * strength * push * 0.5 * w;
 }
 
 vec3 blendOverlay(vec3 base, vec3 tex) {
@@ -255,9 +258,10 @@ vec4 getTexSample(int idx, vec2 uv) {
 
 void fragment() {
 	vec2 g = (worldPos - gridOrigin) / cellSize;
-	ivec2 c = ivec2(floor(g)) - gridMin;
+	ivec2 c = ivec2(floor(g)) - typeMin;
+	ivec2 typeSize = textureSize(typeData, 0);
 
-	if (c.x >= 0 && c.y >= 0 && c.x < gridSize.x && c.y < gridSize.y) {
+	if (c.x >= 0 && c.y >= 0 && c.x < typeSize.x && c.y < typeSize.y) {
 		int id = int(floor(texelFetch(typeData, c, 0).r * 255.0 + 0.5));
 		if (id > 0 && id <= 8) {
 			int idx = id - 1;
@@ -290,7 +294,6 @@ var allLayers: Array[TileMapLayer] = []
 var waterLayers: Array[TileMapLayer] = []
 var activeMats: Array[ShaderMaterial] = []
 var layerGrids: Dictionary = {}
-var reachTex: ImageTexture
 var reachKey: String = ""
 
 var foregroundLayers: Array[TileMapLayer] = []
@@ -301,6 +304,7 @@ var lastFloorJiggly: bool = false
 var wasOnFloorRaw: bool = true
 var wasGrounded: bool = true
 var groundTimer: float = 0.0
+var ceilingImpact := false
 var prevVelocity: Vector2 = Vector2.ZERO
 var landCd: float = 0.0
 var jumpSoundCd: float = 0.0
@@ -314,6 +318,7 @@ var walkDipCurrent: float = 0.0
 var ripple: float = 0.0
 var jelloWobble: float = 0.0
 var jelloPhase: float = 0.0
+var wavePhase := 0.0
 var radiusScale: float = 1.0
 var dentPos: Vector2
 var smoothedDentPos: Vector2
@@ -425,18 +430,6 @@ func getTileType(layer: TileMapLayer, worldPos: Vector2) -> String:
 
 func buildAllJiggleGrids() -> void:
 	layerGrids.clear()
-	var max_w := 100
-	var max_h := 100
-	for layer in allLayers:
-		if layer.tile_set == null: continue
-		var rect := layer.get_used_rect()
-		max_w = maxi(max_w, rect.size.x)
-		max_h = maxi(max_h, rect.size.y)
-
-	var zeros := PackedByteArray()
-	zeros.resize(max_w * max_h)
-	zeros.fill(0)
-	reachTex = ImageTexture.create_from_image(Image.create_from_data(max_w, max_h, false, Image.FORMAT_R8, zeros))
 
 	for layer in allLayers:
 		if layer.tile_set == null: continue
@@ -494,7 +487,8 @@ func buildAllJiggleGrids() -> void:
 		if mat != null:
 			mat.set_shader_parameter("cellData", gridTex)
 			mat.set_shader_parameter("typeData", typeTex)
-			mat.set_shader_parameter("reachData", reachTex)
+			mat.set_shader_parameter("typeMin", rect.position)
+			mat.set_shader_parameter("reachData", reach_tex)
 			mat.set_shader_parameter("gridOrigin", origin)
 			mat.set_shader_parameter("cellSize", tilePx * layer.global_scale)
 			mat.set_shader_parameter("gridMin", rect.position)
@@ -510,6 +504,19 @@ func buildAllJiggleGrids() -> void:
 			"hasActiveReach": false,
 			"lastSources": [],
 		}
+
+	# Share deformation with the matching terrain, retaining the background's own tile art.
+	for background in allLayers:
+		if background.name != &"bg terrain" or not layerGrids.has(background):
+			continue
+		var terrain := background.get_parent().get_node_or_null("terrain") as TileMapLayer
+		if not layerGrids.has(terrain) or terrain.global_transform != background.global_transform:
+			continue
+		var source := terrain.material as ShaderMaterial
+		var dest := background.material as ShaderMaterial
+		for key in ["cellData", "reachData", "gridOrigin", "cellSize", "gridMin", "gridSize"]:
+			dest.set_shader_parameter(key, source.get_shader_parameter(key))
+		layerGrids.erase(background)
 
 func applyMaterialsToLayers() -> void:
 	activeMats.clear()
@@ -707,13 +714,35 @@ func addRipple(amt: float) -> void:
 	ripple = minf(ripple + amt, maxRipple)
 	jelloWobble = minf(jelloWobble + amt * jelloOvershootMul, maxRipple * 1.2)
 
+func beginSurfaceImpact(point: Vector2, ceiling: bool) -> void:
+	# A new surface should not inherit the opposite surface's spring velocity.
+	if ceilingImpact != ceiling:
+		press = 0.0
+		pressVel = 0.0
+		hitPressCarry = 0.0
+		ripple = 0.0
+		jelloWobble = 0.0
+	ceilingImpact = ceiling
+	dentPos = point
+	smoothedDentPos = point
+	dentPosReady = true
+
+func surfaceImpact(speed: float) -> void:
+	# Approach the speed limit gradually, even after a long fall.
+	var limit := maxf(maxImpactSpeed, 1.0)
+	var intensity := limit * tanh(speed / limit) * _impact_force_scale(speed)
+	# Reserve the deep squash for fast hits without amplifying the ripple.
+	var weight := smoothstep(minImpactSpeed, limit * 1.5, speed)
+	var depth := maxPress * weight
+	press = maxf(press, depth * 0.65)
+	_stack_hit(maxf(intensity * landPress, depth), intensity * hitKickScale + depth * 9.0,
+		intensity / maxf(landRippleScale, 1.0))
+
 func _stack_hit(press_add: float, kick_vel: float, ripple_add: float) -> void:
 	forceReachStamp = true
+	wavePhase = 0.0
 	hitPressCarry = clampf(hitPressCarry + press_add, -maxPress, maxPress)
-	if pressVel == 0.0 or signf(kick_vel) == signf(pressVel):
-		pressVel = clampf(pressVel + kick_vel, -600.0, 600.0)
-	else:
-		pressVel = clampf(pressVel + kick_vel * 0.45, -600.0, 600.0)
+	pressVel = clampf(pressVel + kick_vel, -130.0, maxPress * 11.0)
 	addRipple(ripple_add)
 
 func addImpact(impact_speed: float, base_ripple: float = 0.35) -> void:
@@ -927,6 +956,28 @@ func updateFloorType(onFloorRaw: bool) -> void:
 		lastFloorType = tile
 		lastFloorJiggly = JIGGLE_TILES.has(tile)
 
+func updateCeilingImpact(on_floor: bool) -> void:
+	if on_floor:
+		if ceilingImpact:
+			beginSurfaceImpact(body.global_position + feetOffset, false)
+		return
+	if not ceilingImpact and prevVelocity.y >= 0.0:
+		return
+	for i in body.get_slide_collision_count():
+		var hit := body.get_slide_collision(i)
+		var layer := hit.get_collider() as TileMapLayer
+		if hit.get_normal().y < 0.5 or not layerGrids.has(layer):
+			continue
+		var point := hit.get_position()
+		if not JIGGLE_TILES.has(getTileType(layer, point - hit.get_normal() * 2.0)):
+			continue
+		dentPos = point
+		if ceilingImpact:
+			return
+		beginSurfaceImpact(point, true)
+		surfaceImpact(-prevVelocity.y)
+		return
+
 func _physics_process(delta: float):
 	var vel := body.velocity
 
@@ -935,6 +986,7 @@ func _physics_process(delta: float):
 	jumpSoundCd = maxf(jumpSoundCd - delta, 0.0)
 
 	updateFloorType(onFloorRaw)
+	updateCeilingImpact(onFloorRaw)
 	updateReach(delta)
 
 	if onFloorRaw: groundTimer = groundGrace
@@ -962,20 +1014,10 @@ func _physics_process(delta: float):
 		playSound("land", lastFloorType, landPitchMin, landPitchMax)
 		if lastFloorJiggly and landCd <= 0.0:
 			landCd = landCooldown
+			beginSurfaceImpact(body.global_position + feetOffset, false)
 			var impact_spd := absf(prevVelocity.y)
-			var l_force := _impact_force_scale(impact_spd)
-			if l_force > 0.0:
-				if not dentPosReady:
-					dentPos = body.global_position + feetOffset
-					smoothedDentPos = dentPos
-					dentPosReady = true
-				var target_land_scale := lerpf(1.0, 1.2, clampf(l_force / maxf(heavyHitScale, 0.01), 0.0, 1.0))
-				radiusScale = maxf(radiusScale, target_land_scale)
-				_stack_hit(
-					impact_spd * landPress * l_force,
-					impact_spd * hitKickScale * l_force,
-					clampf(impact_spd / landRippleScale, 0.0, maxRipple) * l_force
-				)
+			radiusScale = maxf(radiusScale, 1.0 + 0.2 * tanh(impact_spd / maxf(maxImpactSpeed, 1.0)))
+			surfaceImpact(impact_spd)
 	elif onFloorRaw and absf(vel.x) > 15.0 and lastFloorJiggly:
 		var walk_ratio := clampf(absf(vel.x) / maxf(runRippleSpeed, 1.0), 0.0, 1.25)
 		addRipple(walk_ratio * runRipple * delta)
@@ -984,6 +1026,7 @@ func _physics_process(delta: float):
 	updateJelly(delta, grounded, vel.x); updateMoveSound(delta, onFloorRaw, vel.x)
 
 func updateJelly(delta: float, grounded: bool, speedX: float) -> void:
+	wavePhase += delta * waveFrequency
 	jelloPhase += delta * jelloRingSpeed
 	if debugAlwaysJiggle:
 		ripple = absf(sin(Time.get_ticks_msec() / 320.0))
@@ -1022,9 +1065,6 @@ func updateJelly(delta: float, grounded: bool, speedX: float) -> void:
 
 	if grounded:
 		dentPos = dentPos.lerp(feet, 1.0 - exp(-followSpeed * delta))
-	else:
-		var airTarget := feet - (body.velocity * 0.08)
-		dentPos = dentPos.lerp(airTarget, 1.0 - exp(-(followSpeed * 0.5) * delta))
 
 	smoothedDentPos = smoothedDentPos.lerp(dentPos, 1.0 - exp(-6.0 * delta))
 
@@ -1035,7 +1075,7 @@ func updateJelly(delta: float, grounded: bool, speedX: float) -> void:
 
 	var wobbleOsc := sin(jelloPhase) * jelloWobble
 	var effectiveRipple := (ripple + wobbleOsc * 0.22) * jiggleScale
-	var effectivePush := (wavePush + wobbleOsc * 7.5) * jiggleScale
+	var effectivePush := wavePush * jiggleScale
 	var eff_press := press * jiggleScale
 
 	var state_active := eff_press > 0.08 or effectiveRipple > 0.02 or smoothedDentPos.distance_squared_to(lastSentDentPos) > 0.5
@@ -1052,6 +1092,7 @@ func updateJelly(delta: float, grounded: bool, speedX: float) -> void:
 	var eff_wave_radius := waveRadius * radiusScale * radiusMul
 
 	for mat in activeMats:
+		mat.set_shader_parameter("impactDirection", -1.0 if ceilingImpact else 1.0)
 		mat.set_shader_parameter("playerPos", smoothedDentPos)
 		mat.set_shader_parameter("dentRadius", eff_dent_radius)
 		mat.set_shader_parameter("dentSoftness", dentSoftness)
@@ -1059,6 +1100,9 @@ func updateJelly(delta: float, grounded: bool, speedX: float) -> void:
 		mat.set_shader_parameter("waveRadius", eff_wave_radius)
 		mat.set_shader_parameter("press", eff_press)
 		mat.set_shader_parameter("strength", effectiveRipple)
-		mat.set_shader_parameter("frequency", waveFrequency)
+		if mat.shader == jiggleShader:
+			mat.set_shader_parameter("wavePhase", wavePhase)
+		else:
+			mat.set_shader_parameter("frequency", waveFrequency)
 		mat.set_shader_parameter("edgeLock", edgeLock)
 		mat.set_shader_parameter("push", effectivePush)
