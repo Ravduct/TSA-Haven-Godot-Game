@@ -139,24 +139,7 @@ const SOUND_TYPES := ["change", "hurt", "ice", "bouncy", "extrabouncy", "moving"
 const UNIFIED_SHADER := """
 shader_type canvas_item;
 
-uniform vec2 playerPos = vec2(0.0);
-uniform float dentRadius = 300.0;
-uniform float dentSoftness = 0.9;
-uniform float dentPull = 0.15;
-uniform float waveRadius = 500.0;
-uniform float impactDirection = 1.0;
-uniform float press = 0.0;
-uniform float strength = 0.0;
-uniform float wavePhase = 0.0;
-uniform float push = 25.0;
-
-uniform sampler2D cellData : filter_nearest;
-uniform sampler2D reachData : filter_nearest;
-uniform vec2 gridOrigin = vec2(0.0);
-uniform vec2 cellSize = vec2(100.0);
-uniform ivec2 gridMin = ivec2(0);
-uniform ivec2 gridSize = ivec2(0);
-uniform float edgeLock = 1.0;
+#include "res://shaders/slime_jiggle.gdshaderinc"
 
 uniform ivec2 typeMin = ivec2(0);
 uniform sampler2D typeData : filter_nearest;
@@ -184,58 +167,9 @@ uniform bool enableReveal = false;
 
 varying vec2 worldPos;
 
-float cornerWeight(vec2 world) {
-	vec2 q = (world - gridOrigin) / cellSize;
-	ivec2 g = ivec2(round(q));
-	float w = 1.0;
-	float reach = 0.0;
-	bool touchesStatic = false;
-	bool hasJiggly = false;
-	for (int dy = -1; dy <= 0; dy++) {
-		for (int dx = -1; dx <= 0; dx++) {
-			ivec2 c = g + ivec2(dx, dy) - gridMin;
-			if (c.x < 0 || c.y < 0 || c.x >= gridSize.x || c.y >= gridSize.y) {
-				continue;
-			}
-			vec2 d = texelFetch(cellData, c, 0).rg;
-			if (d.g > 0.5) {
-				if (d.r < 0.01) {
-					touchesStatic = true;
-				} else {
-					hasJiggly = true;
-					w = min(w, d.r);
-					reach = max(reach, texelFetch(reachData, c, 0).r);
-				}
-			}
-		}
-	}
-	if (!hasJiggly) {
-		return 0.0;
-	}
-	if (touchesStatic) {
-		return w * reach * (1.0 - edgeLock);
-	}
-	return w * reach;
-}
-
 void vertex() {
-	vec2 world = (MODEL_MATRIX * vec4(VERTEX, 0.0, 1.0)).xy;
-	worldPos = world;
-	float w = cornerWeight(world);
-	vec2 toVert = world - playerPos;
-	float dist = length(toVert);
-	vec2 dir = dist > 0.001 ? toVert / dist : vec2(0.0, 1.0);
-
-	float dentFall = 1.0 - smoothstep(0.0, dentRadius, dist);
-	dentFall = pow(dentFall, dentSoftness);
-	VERTEX.y += impactDirection * press * dentFall * w;
-	VERTEX.x -= toVert.x / dentRadius * press * dentFall * dentPull * w;
-
-	float waveFall = 1.0 - smoothstep(0.0, waveRadius, dist);
-	// Spread the wave over several tiles so neighboring corners bend together.
-	float wave = sin(wavePhase - dist * 0.012);
-	VERTEX += dir * wave * waveFall * strength * push * 0.45 * w;
-	VERTEX.y += impactDirection * waveFall * strength * push * 0.5 * w;
+	worldPos = (MODEL_MATRIX * vec4(VERTEX, 0.0, 1.0)).xy;
+	VERTEX += jiggleOffset(worldPos);
 }
 
 vec3 blendOverlay(vec3 base, vec3 tex) {
@@ -455,6 +389,10 @@ func buildAllJiggleGrids() -> void:
 		var img := Image.create(rect.size.x, rect.size.y, false, Image.FORMAT_RG8)
 		var typeImg := Image.create(rect.size.x, rect.size.y, false, Image.FORMAT_R8)
 
+		var backing: TileMapLayer = null
+		if layer.name == &"foreground terrain":
+			backing = layer.get_parent().get_node_or_null("terrain") as TileMapLayer
+
 		for cell in layer.get_used_cells():
 			var w: float = 0.0
 			var t := ""
@@ -471,6 +409,13 @@ func buildAllJiggleGrids() -> void:
 			var cy: int = cell.y - rect.position.y
 			img.set_pixel(cx, cy, Color(w, 1.0, 0.0))
 
+			# Foreground art has no material tags. Keep the overlay across open passages.
+			if layer.name == &"foreground terrain" and t.is_empty():
+				if backing != null:
+					t = getTileType(backing, layer.to_global(layer.map_to_local(cell)))
+				var slot := SOUND_TYPES.find(t)
+				if slot < 0 or foregroundMat.get_shader_parameter("tex" + str(slot + 1)) == null:
+					t = "bouncy"
 			var type_id = 0
 			for i in range(SOUND_TYPES.size()):
 				if SOUND_TYPES[i] == t: type_id = i + 1; break
@@ -505,18 +450,20 @@ func buildAllJiggleGrids() -> void:
 			"lastSources": [],
 		}
 
-	# Share deformation with the matching terrain, retaining the background's own tile art.
-	for background in allLayers:
-		if background.name != &"bg terrain" or not layerGrids.has(background):
+	# Use identical corner weights on shared edges, keeping each layer's own fragment data.
+	for layer in allLayers + waterLayers:
+		if layer.name not in [&"bg terrain", &"foreground terrain"] and layer not in waterLayers:
 			continue
-		var terrain := background.get_parent().get_node_or_null("terrain") as TileMapLayer
-		if not layerGrids.has(terrain) or terrain.global_transform != background.global_transform:
+		var terrain := layer.get_parent().get_node_or_null("terrain") as TileMapLayer
+		if not layerGrids.has(terrain) or terrain.global_transform != layer.global_transform:
 			continue
 		var source := terrain.material as ShaderMaterial
-		var dest := background.material as ShaderMaterial
+		var dest := layer.material as ShaderMaterial
+		if dest == null or layer.tile_set == null or layer.tile_set.tile_size != terrain.tile_set.tile_size:
+			continue
 		for key in ["cellData", "reachData", "gridOrigin", "cellSize", "gridMin", "gridSize"]:
 			dest.set_shader_parameter(key, source.get_shader_parameter(key))
-		layerGrids.erase(background)
+		layerGrids.erase(layer)
 
 func applyMaterialsToLayers() -> void:
 	activeMats.clear()
@@ -1100,9 +1047,6 @@ func updateJelly(delta: float, grounded: bool, speedX: float) -> void:
 		mat.set_shader_parameter("waveRadius", eff_wave_radius)
 		mat.set_shader_parameter("press", eff_press)
 		mat.set_shader_parameter("strength", effectiveRipple)
-		if mat.shader == jiggleShader:
-			mat.set_shader_parameter("wavePhase", wavePhase)
-		else:
-			mat.set_shader_parameter("frequency", waveFrequency)
+		mat.set_shader_parameter("wavePhase", wavePhase)
 		mat.set_shader_parameter("edgeLock", edgeLock)
 		mat.set_shader_parameter("push", effectivePush)

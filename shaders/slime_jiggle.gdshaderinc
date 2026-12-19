@@ -3,9 +3,10 @@ uniform float dentRadius = 300.0;
 uniform float dentSoftness = 0.9;
 uniform float dentPull = 0.15;
 uniform float waveRadius = 500.0;
+uniform float impactDirection = 1.0;
 uniform float press = 0.0;
 uniform float strength = 0.0;
-uniform float frequency = 25.0;
+uniform float wavePhase = 0.0;
 uniform float push = 25.0;
 
 uniform sampler2D cellData : filter_nearest;
@@ -51,6 +52,7 @@ float cornerWeight(vec2 world) {
 }
 
 vec2 jiggleOffset(vec2 world) {
+	vec2 offset = vec2(0.0);
 	float w = cornerWeight(world);
 	vec2 toVert = world - playerPos;
 	float dist = length(toVert);
@@ -58,12 +60,13 @@ vec2 jiggleOffset(vec2 world) {
 
 	float dentFall = 1.0 - smoothstep(0.0, dentRadius, dist);
 	dentFall = pow(dentFall, dentSoftness);
-	vec2 offset = vec2(0.0, press * dentFall * w);
+	offset.y += impactDirection * press * dentFall * w;
 	offset.x -= toVert.x / dentRadius * press * dentFall * dentPull * w;
 
 	float waveFall = 1.0 - smoothstep(0.0, waveRadius, dist);
-	float wave = sin(TIME * frequency - dist * 0.15);
-	offset += dir * wave * waveFall * strength * push * w;
-	offset.y += waveFall * strength * push * 0.5 * w;
+	// Spread the wave over several tiles so neighboring corners bend together.
+	float wave = sin(wavePhase - dist * 0.012);
+	offset += dir * wave * waveFall * strength * push * 0.45 * w;
+	offset.y += impactDirection * waveFall * strength * push * 0.5 * w;
 	return offset;
 }
