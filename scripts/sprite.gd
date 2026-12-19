@@ -40,11 +40,11 @@ extends Sprite2D
 
 @export_group("Held dent")
 @export var pressDepth: float = 4.5
-@export var dentRadius: float = 720.0
+@export var dentRadius: float = 380.0
 @export var dentSoftness: float = 0.88
 @export var dentPull: float = 0.16
-@export var pressStiffness: float = 105.0
-@export var pressDamping: float = 14.0
+@export var pressStiffness: float = 1156.0
+@export var pressDamping: float = 10.4
 @export var maxPress: float = 80.0
 @export var followSpeed: float = 5.5
 
@@ -58,12 +58,12 @@ extends Sprite2D
 @export var jelloOvershootMul: float = 0.55
 @export var jelloWobbleDecay: float = 4.5
 @export var jelloWaveFreq: float = 16.0
-@export var jelloRingSpeed: float = 8.5
+@export var jelloRingSpeed: float = 15.6
 
 @export_group("Jump")
 @export var jumpRadiusScale: float = 0.78
-@export var jumpSquashDepth: float = 10.5
-@export var jumpRipple: float = 0.16
+@export var jumpSquashDepth: float = 15.0
+@export var jumpRipple: float = 0.25
 @export var radiusEase: float = 2.8
 
 @export_group("Landing")
@@ -73,12 +73,12 @@ extends Sprite2D
 @export var landCooldown: float = 0.05
 
 @export_group("Ripple wave")
-@export var rippleDuration: float = 0.65
+@export var rippleDuration: float = 0.75
 @export var maxRipple: float = 1.1
 @export var runRipple: float = 0.11
 @export var waveRadius: float = 700.0
-@export var waveFrequency: float = 16.0
-@export var wavePush: float = 8.0
+@export var waveFrequency: float = 31.2
+@export var wavePush: float = 18.0
 
 @export_group("Jiggle edges")
 @export_range(0.0, 1.0) var edgeLock: float = 0.88
@@ -518,7 +518,12 @@ func updateReach(delta: float) -> void:
 		if sources_changed:
 			info["lastSources"] = sources.duplicate()
 
-		var needs_decay: bool = step_decay and info["hasActiveReach"]
+		# Keep contact pressure while standing, and allow the first rebound after lift-off.
+		if not sources.is_empty():
+			info["releaseDelay"] = 0.30
+		else:
+			info["releaseDelay"] = maxf(0.0, info.get("releaseDelay", 0.0) - delta)
+		var needs_decay: bool = step_decay and info["hasActiveReach"] and info["releaseDelay"] <= 0.0
 		if not needs_decay and (sources.is_empty() or not sources_changed):
 			continue
 
@@ -544,6 +549,8 @@ func updateReach(delta: float) -> void:
 			info["hasActiveReach"] = any_left
 
 		if not sources.is_empty() and sources_changed:
+			# Only the connected patch under this contact should respond.
+			reach_accum.fill(0.0)
 			stampReachSources(info, sources)
 			info["hasActiveReach"] = true
 			changed = true
@@ -679,17 +686,24 @@ func surfaceImpact(speed: float) -> void:
 	var limit := maxf(maxImpactSpeed, 1.0)
 	var intensity := limit * tanh(speed / limit) * _impact_force_scale(speed)
 	# Reserve the deep squash for fast hits without amplifying the ripple.
-	var weight := smoothstep(minImpactSpeed, limit * 1.5, speed)
-	var depth := maxPress * weight
-	press = maxf(press, depth * 0.65)
-	_stack_hit(maxf(intensity * landPress, depth), intensity * hitKickScale + depth * 9.0,
-		intensity / maxf(landRippleScale, 1.0))
+	var weight := smoothstep(minImpactSpeed, limit * 1.34, speed)
+	var depth := minf(maxPress, maxf(intensity * landPress, maxPress * weight))
+	# Apply momentum, leaving displacement continuous. Compensate for damping
+	# up to the first peak of the spring's impulse response.
+	var omega := sqrt(maxf(pressStiffness, 1.0))
+	var decay := clampf(pressDamping * 0.5, 0.0, omega * 0.99)
+	var peak_time := acos(decay / omega) / sqrt(omega * omega - decay * decay)
+	# Account for velocity damping in the first integration step.
+	var impulse := depth * omega * exp(decay * peak_time) * (1.0 + pressDamping / 240.0)
+	_stack_hit(0.0, impulse, intensity / maxf(landRippleScale, 1.0))
 
 func _stack_hit(press_add: float, kick_vel: float, ripple_add: float) -> void:
 	forceReachStamp = true
 	wavePhase = 0.0
+	jelloPhase = 0.0
 	hitPressCarry = clampf(hitPressCarry + press_add, -maxPress, maxPress)
-	pressVel = clampf(pressVel + kick_vel, -130.0, maxPress * 11.0)
+	var speed_limit := maxPress * sqrt(maxf(pressStiffness, 1.0)) * 1.6
+	pressVel = clampf(pressVel + kick_vel, -speed_limit, speed_limit)
 	addRipple(ripple_add)
 
 func addImpact(impact_speed: float, base_ripple: float = 0.35) -> void:
@@ -949,11 +963,9 @@ func _physics_process(delta: float):
 		if lastFloorJiggly:
 			var j_force := _impact_force_scale(absf(vel.y))
 			if j_force > 0.0:
-				_stack_hit(
-					jumpSquashDepth * j_force,
-					-absf(vel.y) * (hitKickScale * 0.65) * j_force,
-					jumpRipple * j_force
-				)
+				# Release the compressed surface upward as the player leaves it.
+				var release_speed := jumpSquashDepth * sqrt(maxf(pressStiffness, 1.0))
+				_stack_hit(0.0, -release_speed * j_force, jumpRipple * j_force)
 				radiusScale = maxf(radiusScale, jumpRadiusScale)
 
 	var landed: bool = onFloorRaw and not wasOnFloorRaw and absf(prevVelocity.y) >= minLandSpeed
@@ -1000,9 +1012,16 @@ func updateJelly(delta: float, grounded: bool, speedX: float) -> void:
 
 	var heldBase := (pressDepth if (grounded and lastFloorJiggly) else 0.0) + walkDipCurrent
 	var desiredPress := clampf(heldBase + hitPressCarry, -maxPress, maxPress)
-	pressVel += ((desiredPress - press) * pressStiffness - pressVel * pressDamping) * delta
-	press += pressVel * delta
-	press = clampf(press, -maxPress, maxPress)
+	# Short steps keep the spring stable across different physics tick rates.
+	var steps := maxi(1, ceili(delta * 240.0))
+	var dt := delta / steps
+	for i in steps:
+		pressVel += ((desiredPress - press) * pressStiffness - pressVel * pressDamping) * dt
+		press += pressVel * dt
+		if absf(press) >= maxPress:
+			press = clampf(press, -maxPress, maxPress)
+			if press * pressVel > 0.0:
+				pressVel = 0.0
 
 	if activeMats.is_empty() or target == null:
 		return
@@ -1025,7 +1044,7 @@ func updateJelly(delta: float, grounded: bool, speedX: float) -> void:
 	var effectivePush := wavePush * jiggleScale
 	var eff_press := press * jiggleScale
 
-	var state_active := eff_press > 0.08 or effectiveRipple > 0.02 or smoothedDentPos.distance_squared_to(lastSentDentPos) > 0.5
+	var state_active := absf(eff_press) > 0.08 or absf(effectiveRipple) > 0.02 or smoothedDentPos.distance_squared_to(lastSentDentPos) > 0.5
 	if not state_active and absf(eff_press - lastSentPress) < 0.02 and absf(effectiveRipple - lastSentRipple) < 0.005:
 		return
 
@@ -1039,6 +1058,7 @@ func updateJelly(delta: float, grounded: bool, speedX: float) -> void:
 	var eff_wave_radius := waveRadius * radiusScale * radiusMul
 
 	for mat in activeMats:
+		mat.set_shader_parameter("maxDepth", maxPress)
 		mat.set_shader_parameter("impactDirection", -1.0 if ceilingImpact else 1.0)
 		mat.set_shader_parameter("playerPos", smoothedDentPos)
 		mat.set_shader_parameter("dentRadius", eff_dent_radius)

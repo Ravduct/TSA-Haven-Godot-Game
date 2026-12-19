@@ -4,6 +4,7 @@ uniform float dentSoftness = 0.9;
 uniform float dentPull = 0.15;
 uniform float waveRadius = 500.0;
 uniform float impactDirection = 1.0;
+uniform float maxDepth = 80.0;
 uniform float press = 0.0;
 uniform float strength = 0.0;
 uniform float wavePhase = 0.0;
@@ -56,17 +57,19 @@ vec2 jiggleOffset(vec2 world) {
 	float w = cornerWeight(world);
 	vec2 toVert = world - playerPos;
 	float dist = length(toVert);
-	vec2 dir = dist > 0.001 ? toVert / dist : vec2(0.0, 1.0);
+	// Compress the contact patch and displace its shoulders outward.
+	float radius = max(dentRadius, 1.0);
+	float r = dist / radius;
+	float core = pow(1.0 - smoothstep(0.0, 1.0, r), dentSoftness);
+	float shoulder = smoothstep(0.15, 0.7, r) * (1.0 - smoothstep(0.7, 1.4, r));
+	offset.x = press * dentPull * (toVert.x / radius) * (core + shoulder);
+	float dent = press * (core - 0.32 * shoulder);
 
-	float dentFall = 1.0 - smoothstep(0.0, dentRadius, dist);
-	dentFall = pow(dentFall, dentSoftness);
-	offset.y += impactDirection * press * dentFall * w;
-	offset.x -= toVert.x / dentRadius * press * dentFall * dentPull * w;
-
-	float waveFall = 1.0 - smoothstep(0.0, waveRadius, dist);
-	// Spread the wave over several tiles so neighboring corners bend together.
-	float wave = sin(wavePhase - dist * 0.012);
-	offset += dir * wave * waveFall * strength * push * 0.45 * w;
-	offset.y += impactDirection * waveFall * strength * push * 0.5 * w;
-	return offset;
+	// The wave arrives later at distant corners and fades toward the edge.
+	float phase = wavePhase - dist * 0.013;
+	float front = smoothstep(0.0, 1.0, phase);
+	float falloff = 1.0 - smoothstep(0.0, waveRadius, dist);
+	float wave = -sin(phase) * front * falloff * smoothstep(0.0, 0.5, r);
+	offset.y = impactDirection * clamp(dent + wave * strength * push, -maxDepth, maxDepth);
+	return offset * w;
 }
