@@ -34,9 +34,15 @@ extends Node2D
 
 @export var takeoff_ease_curve: float = 2.0
 
-@export var rocket_target_scale: Vector2 = Vector2(0.15, 0.15)
+# Rocket sizes during different phases
+@export var rocket_launch_scale: Vector2 = Vector2(0.01, 0.01)
+@export var rocket_flight_scale: Vector2 = Vector2(0.1, 0.1)
+@export var rocket_target_scale: Vector2 = Vector2(0.075, 0.075)
 
 @export var rocket_travel_rotation: float = 60.0
+
+@export_range(0.0, 0.95, 0.05)
+var takeoff_rotation_delay: float = 0.75
 
 
 # --------------------------------------------------
@@ -114,8 +120,7 @@ extends Node2D
 
 @onready var camera: Camera2D = $CreditsPart/Camera2D
 
-@onready var credits_label: RichTextLabel = \
-	$CreditsPart/CanvasLayer/RichTextLabel
+@onready var credits_label: RichTextLabel = $CreditsPart/CanvasLayer/RichTextLabel
 
 @onready var fade_rect: ColorRect = $CanvasLayer2/ColorRect
 
@@ -136,8 +141,6 @@ var flight_end_time: float
 
 var rocket_start_position: Vector2
 var rocket_takeoff_position: Vector2
-
-var rocket_start_scale: Vector2
 var rocket_start_rotation: float
 
 var camera_start_position: Vector2
@@ -175,11 +178,10 @@ func _ready() -> void:
 
 	intro_camera.enabled = true
 	intro_camera.position_smoothing_enabled = false
-
 	intro_camera.zoom = closeup_zoom
 	intro_camera.make_current()
 
-	# Save rocket's starting properties
+	# Save rocket's initial position
 
 	rocket_start_position = rocket.global_position
 
@@ -187,10 +189,13 @@ func _ready() -> void:
 		rocket_start_position + takeoff_movement
 	)
 
-	rocket_start_scale = rocket.scale
 	rocket_start_rotation = rocket.rotation_degrees
 
-	# Save camera's starting position
+	# Start with a small rocket on the jelly planet
+
+	rocket.scale = rocket_launch_scale
+
+	# Save the camera's initial position
 
 	camera_start_position = intro_camera.global_position
 
@@ -198,7 +203,7 @@ func _ready() -> void:
 		camera_start_position - rocket_start_position
 	)
 
-	# Save destination planet's original scale
+	# Save the destination planet's original scale
 
 	planet_original_scale = planet.scale
 
@@ -270,17 +275,19 @@ func get_progress(
 
 func update_rocket() -> void:
 
-	# PHASE 1: Rocket resting on jelly planet
+	# PHASE 1:
+	# Small rocket resting on the jelly planet
 
 	if music_time < takeoff_start_time:
 
 		rocket.global_position = rocket_start_position
-		rocket.scale = rocket_start_scale
+		rocket.scale = rocket_launch_scale
 		rocket.rotation_degrees = rocket_start_rotation
 
 		return
 
-	# PHASE 2: Takeoff
+	# PHASE 2:
+	# Rocket takes off and gradually becomes larger
 
 	if music_time < takeoff_end_time:
 
@@ -294,20 +301,43 @@ func update_rocket() -> void:
 			takeoff_ease_curve
 		)
 
+		var smooth_progress: float = smoothstep(
+			0.0,
+			1.0,
+			progress
+		)
+
+		# Move away from the jelly planet
+
 		rocket.global_position = rocket_start_position.lerp(
 			rocket_takeoff_position,
 			movement_progress
 		)
 
+		# Increase rocket size during takeoff
+
+		rocket.scale = rocket_launch_scale.lerp(
+			rocket_flight_scale,
+			smooth_progress
+		)
+
+		# Rotate toward flight direction
+
+		var rotation_progress: float = get_progress(
+			progress - takeoff_rotation_delay,
+			1.0 - takeoff_rotation_delay
+		)
+
 		rocket.rotation_degrees = lerpf(
 			rocket_start_rotation,
 			rocket_travel_rotation,
-			smoothstep(0.0, 1.0, progress)
+			smoothstep(0.0, 1.0, rotation_progress)
 		)
 
 		return
 
-	# PHASE 3: Space travel and approach
+	# PHASE 3:
+	# Space travel and approaching the destination
 
 	var travel_time: float = (
 		minf(music_time, flight_end_time)
@@ -321,14 +351,23 @@ func update_rocket() -> void:
 
 	rocket.rotation_degrees = rocket_travel_rotation
 
-	# Gradually shrink the rocket during the approach
+	# Maintain the larger rocket size during space travel
+
+	if music_time < approach_start_time:
+
+		rocket.scale = rocket_flight_scale
+
+		return
+
+	# PHASE 4:
+	# Gradually shrink while approaching the next planet
 
 	var approach_progress: float = get_progress(
 		music_time - approach_start_time,
 		flight_end_time - approach_start_time
 	)
 
-	rocket.scale = rocket_start_scale.lerp(
+	rocket.scale = rocket_flight_scale.lerp(
 		rocket_target_scale,
 		approach_progress
 	)
@@ -340,7 +379,7 @@ func update_rocket() -> void:
 
 func update_destination_planet() -> void:
 
-	# Hide destination planet before the approach
+	# Hide destination until the approach begins
 
 	if music_time < approach_start_time:
 
@@ -357,7 +396,7 @@ func update_destination_planet() -> void:
 
 	progress = ease(progress, planet_approach_ease)
 
-	# Move the planet closer to the rocket
+	# Move the destination planet closer
 
 	var planet_offset: Vector2 = planet_start_offset.lerp(
 		planet_end_offset,
@@ -368,7 +407,7 @@ func update_destination_planet() -> void:
 		rocket.global_position + planet_offset
 	)
 
-	# Make the planet gradually larger
+	# Gradually increase destination planet size
 
 	var scale_factor: float = lerpf(
 		planet_start_scale_factor,
@@ -385,7 +424,8 @@ func update_destination_planet() -> void:
 
 func update_intro_camera() -> void:
 
-	# PHASE 1: Close-up on the jelly planet
+	# PHASE 1:
+	# Close-up on the jelly planet and small rocket
 
 	if music_time < takeoff_start_time:
 
@@ -394,7 +434,8 @@ func update_intro_camera() -> void:
 
 		return
 
-	# PHASE 2: Follow rocket during takeoff
+	# PHASE 2:
+	# Follow the rocket as it takes off
 
 	if music_time < takeoff_end_time:
 
@@ -414,6 +455,8 @@ func update_intro_camera() -> void:
 			rocket.global_position + follow_offset
 		)
 
+		# Gradually zoom out during takeoff
+
 		intro_camera.zoom = closeup_zoom.lerp(
 			travel_zoom,
 			progress
@@ -421,7 +464,8 @@ func update_intro_camera() -> void:
 
 		return
 
-	# PHASE 3: Follow rocket through space
+	# PHASE 3:
+	# Follow rocket through space
 
 	var follow_position: Vector2 = (
 		rocket.global_position + camera_follow_offset
@@ -434,7 +478,8 @@ func update_intro_camera() -> void:
 
 		return
 
-	# PHASE 4: Final zoom directly into destination planet
+	# PHASE 4:
+	# Zoom directly into destination planet
 
 	var progress: float = get_progress(
 		music_time - fade_start_time,
@@ -504,7 +549,7 @@ func start_landscape_transition() -> void:
 
 	credits_delay_timer = 0.0
 
-	# Fade into landscape
+	# Fade into the landscape
 
 	var reveal_tween: Tween = create_tween()
 

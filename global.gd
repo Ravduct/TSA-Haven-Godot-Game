@@ -43,5 +43,21 @@ func set_mountain_active(v: bool) -> void:
 	mountain_trigger_active = v
 	quest_changed.emit()
 
+func set_dog_saved(v: bool) -> void:
+	if dog_saved == v:
+		return
+	dog_saved = v
+	quest_changed.emit()
+
+func all_parts_collected() -> bool:
+	return (
+		ship_parts_collected.get("part_1", false)
+		and ship_parts_collected.get("part_2", false)
+		and ship_parts_collected.get("part_3", false)
+	)
+
+func is_rocket_ready() -> bool:
+	return all_parts_collected() and dog_saved
+
 func is_part_visible(id: String) -> bool:
 	return active_part == id and not ship_parts_collected.get(id, false)

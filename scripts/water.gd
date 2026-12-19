@@ -46,14 +46,6 @@ func buildData() -> void:
 				img.set_pixel(x, y, Color(0.0, 0.0, 0.0))
 				count = 0
 
-	# 2. Build cornerData image (used for vertex jiggle calculation)
-	var corner_img := Image.create(w, h, false, Image.FORMAT_RG8)
-	for y in h:
-		for x in w:
-			var is_occupied = occupied[y * w + x] == 1
-			var val = 1.0 if is_occupied else 0.0
-			corner_img.set_pixel(x, y, Color(val, val, 0.0))
-
 	var tilePx := Vector2(tile_set.tile_size)
 	var origin := to_global(map_to_local(rect.position) - tilePx * 0.5)
 
@@ -62,10 +54,3 @@ func buildData() -> void:
 	mat.set_shader_parameter("grid_origin", origin)
 	mat.set_shader_parameter("cell_size", tilePx * global_scale)
 	mat.set_shader_parameter("grid_size", rect.size)
-
-	# Pass parameters for corner data (vertex jiggle)
-	mat.set_shader_parameter("cornerData", ImageTexture.create_from_image(corner_img))
-	mat.set_shader_parameter("gridOrigin", origin)
-	mat.set_shader_parameter("cellSize", tilePx * global_scale)
-	mat.set_shader_parameter("gridMin", rect.position)
-	mat.set_shader_parameter("gridSize", rect.size)

@@ -11,6 +11,9 @@ extends Camera2D
 @export var zoneNames: Array[String] = ["Area2D"]
 @export var target: Node2D
 
+const EFFECT_VIEW_MARGIN := 750.0
+
+var effectBounds: Dictionary[Node2D, Rect2] = {}
 var zoneShapes: Array[CollisionShape2D] = []
 var zoomFrom: float = 1.0
 var zoomTo: float = 1.0
@@ -34,6 +37,8 @@ func setup() -> void:
 	computeBounds()
 	findZones(get_tree().current_scene)
 	updatePosition()
+	cacheEffectBounds()
+	updateEffectVisibility()
 
 func isZone(node: Node) -> bool:
 	var n := String(node.name)
@@ -127,6 +132,41 @@ func updatePosition() -> void:
 		center.y = softClamp(center.y, bounds.position.y + half.y, bounds.end.y - half.y, edgeEase)
 	global_position = center - offset
 
+func cacheEffectBounds() -> void:
+	effectBounds.clear()
+	for node in get_tree().get_nodes_in_group("camera_culled_effect"):
+		var effect := node as Node2D
+		if effect == null or not effect.visible or effect.get_viewport() != get_viewport():
+			continue
+		if effect is PointLight2D:
+			var light := effect as PointLight2D
+			if light.texture == null:
+				continue
+			var size := light.texture.get_size() * light.texture_scale
+			effectBounds[effect] = effect.global_transform * Rect2(light.offset - size * 0.5, size)
+		elif effect is Polygon2D:
+			var beam := effect as Polygon2D
+			if beam.polygon.is_empty():
+				continue
+			var boundsRect := Rect2(beam.polygon[0] + beam.offset, Vector2.ZERO)
+			for point in beam.polygon:
+				boundsRect = boundsRect.expand(point + beam.offset)
+			effectBounds[effect] = effect.global_transform * boundsRect
+		else:
+			# Particle bounds include their travel and sprite size, in world units.
+			var boundsRect: Rect2 = effect.get_meta("effect_bounds")
+			boundsRect.position += effect.global_position
+			effectBounds[effect] = boundsRect
+
+func updateEffectVisibility() -> void:
+	if effectBounds.is_empty() or not is_current():
+		return
+	var view := get_viewport().get_canvas_transform().affine_inverse() * get_viewport_rect()
+	view = view.grow(EFFECT_VIEW_MARGIN)
+	for effect in effectBounds:
+		if is_instance_valid(effect):
+			effect.visible = view.intersects(effectBounds[effect])
+
 func _process(delta):
 	var z := maxf(targetZoom(), minAllowedZoom())
 	if not is_equal_approx(z, zoomTo):
@@ -138,3 +178,4 @@ func _process(delta):
 		var value := lerpf(zoomFrom, zoomTo, easeInOut(zoomProgress))
 		zoom = Vector2(value, value)
 	updatePosition()
+	updateEffectVisibility()

@@ -29,7 +29,7 @@ func _physics_process(delta: float) -> void:
 	$hitbox/sprite.rotation_degrees = rad_to_deg(velocity.angle())
 	$hitbox/sprite.flip_v = flipped
 	
-	if (get_node("/root/level/player").global_position - global_position).length() < 700:
+	if (get_tree().current_scene.get_node("player").global_position - global_position).length() < 700:
 		speed = 400
 		$hitbox/sprite.texture = load("res://image assets/angy.png")
 	else:

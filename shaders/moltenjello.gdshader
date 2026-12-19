@@ -1,5 +1,7 @@
 shader_type canvas_item;
 
+#include "res://shaders/slime_jiggle.gdshaderinc"
+
 uniform vec4 base_teal : source_color = vec4(0.05, 0.65, 0.6, 0.85);
 uniform vec4 deep_teal : source_color = vec4(0.02, 0.35, 0.45, 0.92);
 uniform vec4 soft_glow : source_color = vec4(0.45, 0.95, 0.85, 1.0);
@@ -19,6 +21,7 @@ varying vec2 world_pos;
 
 void vertex() {
 	world_pos = (MODEL_MATRIX * vec4(VERTEX, 0.0, 1.0)).xy;
+	VERTEX += jiggleOffset(world_pos);
 }
 
 vec2 cell_info(ivec2 c) {
@@ -38,7 +41,13 @@ void fragment() {
 	vec2 f = fract(grid);
 
 	float cells_above = floor(cell_info(cell).r * 255.0 + 0.5);
-	bool is_surface = cell_info(cell + ivec2(0, -1)).g < 0.5;
+	// Cut waves only into exposed water, never below a solid ceiling.
+	ivec2 above = ivec2(floor((world_pos - gridOrigin) / cellSize)) - gridMin + ivec2(0, -1);
+	bool covered = false;
+	if (all(greaterThanEqual(above, ivec2(0))) && all(lessThan(above, gridSize))) {
+		covered = texelFetch(cellData, above, 0).g > 0.5;
+	}
+	bool is_surface = !covered && cell_info(cell + ivec2(0, -1)).g < 0.5;
 	float px_in_cell = f.y * cell_size.y;
 
 	float top_wave = sin(world_pos.x / wave_length + TIME * wobble_speed) * wave_height;

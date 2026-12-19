@@ -10,25 +10,27 @@ var _used: bool = false
 var _busy: bool = false
 
 func _ready() -> void:
-	body_entered.connect(_on_body_entered)
+	self.body_entered.connect(_on_body_entered)
 	if target_scene == "":
 		push_warning("Teleporter has no target_scene set: " + name)
 
 func _on_body_entered(body: Node2D) -> void:
+	print("Teleporter: body entered: " + str(body))
 	if _busy:
 		return
 	if one_shot and _used:
 		return
 	if not body.is_in_group("player"):
 		return
-	_travel()
+	print("Teleporter: traveling...")
+	self._travel()
 
 func _travel() -> void:
 	_busy = true
 	_used = true
 
 	if play_fade:
-		await _fade_out()
+		await self._fade_out()
 
 	# Persist where the player should appear
 	if spawn_marker_name != "":
@@ -44,7 +46,7 @@ func _travel() -> void:
 	await get_tree().process_frame
 	await get_tree().process_frame
 	if play_fade:
-		await _fade_in()
+		await self._fade_in()
 	_busy = false
 
 func _fade_out() -> void:
@@ -77,3 +79,5 @@ func _make_fade_rect() -> ColorRect:
 	canvas.add_child(rect)
 	get_tree().current_scene.add_child(canvas)
 	return rect
+
+

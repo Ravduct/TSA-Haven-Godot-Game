@@ -134,7 +134,12 @@ func interact_with_npc() -> void:
 				show_dialogue("Yous still missing a parts, go get is friend!")
 
 		5:
-			show_dialogue("Yous needa go up there and save ya dog!")
+			if Global.dog_saved:
+				show_dialogue("¡Incredible amigo! Yous saved da dog! Me fixed up yous rocket back at ze crash site. Go check it, yous ready to take off!")
+				Global.quest_stage = 7
+				Global.quest_changed.emit()
+			else:
+				show_dialogue("Yous needa go up there and save ya dog!")
 
 		6:
 			show_dialogue("¡Incredible amigo! Yous saved da dog! Me fixed up yous rocket back at ze crash site. Go check it, yous ready to take off!")
@@ -148,6 +153,7 @@ func _on_mountain_boss_trigger_body_entered(body: Node2D) -> void:
 	if _is_player(body) and Global.quest_stage == 5:
 		Global.set_mountain_active(false)
 		Global.quest_stage = 6
+		Global.dog_saved = true
 		Global.quest_changed.emit()
 		show_dialogue("¡Incredible amigo! Yous saved da dog! Me fixed up yous rocket back at ze crash site. Go check it, yous ready to take off!")
 
